@@ -22,13 +22,22 @@ public struct SpellCastResult
 }
 
 /// <summary>
-/// One pointer cast command for a simulation frame. Callers own input and pass this into the combat tick.
+/// One committed aim. <see cref="SpellCastController"/> submits it to <see cref="ISpellCastRequestService"/>;
+/// the simulation applies one buffered request on each tick.
 /// </summary>
 public struct SpellCastRequest
 {
     public bool requested;
     public float2 origin;
     public float2 direction;
+}
+
+/// <summary>
+/// Domain inbox for cast aims. Presentation submits; the owner buffers requests and applies one on its next tick.
+/// </summary>
+public interface ISpellCastRequestService
+{
+    void SubmitCastRequest(SpellCastRequest request);
 }
 
 /// <summary>

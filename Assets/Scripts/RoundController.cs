@@ -3,7 +3,6 @@ using BridgeOfBlood.Data.Shared;
 using BridgeOfBlood.Effects;
 using BridgeOfBlood.Telemetry;
 using EZServiceLocation;
-using Unity.Mathematics;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
@@ -40,8 +39,6 @@ public sealed class RoundController : SessionPhaseBase<RoundController.Context>
 
 	readonly CombatSimulationController _combatSimulation;
 	readonly IRoundEndStrategy _roundEndStrategy;
-	readonly InputManager _inputManager;
-	readonly LoopedSpellCasterController _spellCasterController;
 
 	public GameLoopPhase Phase { get; private set; }
 	public int RoundNumber { get; private set; }
@@ -62,10 +59,6 @@ public sealed class RoundController : SessionPhaseBase<RoundController.Context>
 	{
 		_combatSimulation = combatSimulation;
 		_roundEndStrategy = roundEndStrategy ?? new QuotaBasedRoundEndStrategy();
-		_inputManager = new InputManager();
-		_inputManager.Init();
-		_spellCasterController = new LoopedSpellCasterController(combatSimulation.LoopedSpellCaster);
-		_inputManager.RegisterInputReciever(_spellCasterController);
 
 		RoundNumber = 1;
 		Phase = GameLoopPhase.Playing;
@@ -89,8 +82,6 @@ public sealed class RoundController : SessionPhaseBase<RoundController.Context>
 		IMapModifierSessionService mapModifiers =
 			ServiceLocator.Current.GetService<IMapModifierSessionService>();
 		_combatSimulation.ResetForNewRoundWithMapModifiers(mapModifiers.PlacedModifiers);
-		_inputManager.ClearFocus();
-		_spellCasterController.ClearPending();
 		SharedGameEventBus.Bus.Raise(new RoundEnterEvent
 		{
 			state = SessionState.Round,
@@ -116,23 +107,8 @@ public sealed class RoundController : SessionPhaseBase<RoundController.Context>
 	{
 		LoopedSpellCaster caster = _combatSimulation.LoopedSpellCaster;
 		bool loopsExhausted = caster.LoopCount >= SpellLoopsPerRound;
-		bool allowCasting = Phase == GameLoopPhase.Playing && !loopsExhausted;
-		SpellCastRequest castRequest = default;
-		if (allowCasting)
-		{
-			_inputManager.ProcessInput();
-			if (_spellCasterController.TryConsumeCast(out SpellInputContext input))
-			{
-				castRequest = new SpellCastRequest
-				{
-					requested = true,
-					origin = new float2(input.Origin.x, input.Origin.y),
-					direction = new float2(input.Direction.x, input.Direction.y)
-				};
-			}
-		}
 
-		_combatSimulation.Tick(deltaTime, SpellLoopsPerRound, castRequest);
+		_combatSimulation.Tick(deltaTime, SpellLoopsPerRound);
 
 		TelemetryAggregator telemetry = _combatSimulation.TelemetryAggregator;
 		BloodExtractedThisRound = telemetry.GetTelemetry(MetricsScope.Round, TelemetryCoreStats.BloodExtractedKey);

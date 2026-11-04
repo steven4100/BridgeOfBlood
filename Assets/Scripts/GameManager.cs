@@ -92,6 +92,7 @@ public class GameManager : MonoBehaviour
     {
         ServiceLocator.Current.RegisterInstance(_combatSimulation);
         ServiceLocator.Current.RegisterInstance<ISpellModificationService>(_combatSimulation);
+        ServiceLocator.Current.RegisterInstance<ISpellCastRequestService>(_combatSimulation);
         ServiceLocator.Current.RegisterInstance<ISpellInventoryService>(_runtimeGameConfig.playerInventory.SpellCollection);
         ServiceLocator.Current.RegisterInstance<IInventoryService>(_runtimeGameConfig.playerInventory);
         ServiceLocator.Current.RegisterInstance<IWalletService>(_runtimeGameConfig.playerWallet);

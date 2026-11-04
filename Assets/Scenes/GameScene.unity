@@ -1371,6 +1371,7 @@ GameObject:
   - component: {fileID: 1669307496}
   - component: {fileID: 1669307497}
   - component: {fileID: 1669307498}
+  - component: {fileID: 1669307499}
   m_Layer: 5
   m_Name: SimulationRect
   m_TagString: Untagged
@@ -1425,6 +1426,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7c3e9f12b4d8056e91f3a0c8d2e5b47, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SimulationRectRenderer
+--- !u!114 &1669307499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1669307495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbed9b58983ef184c8caf3dd84388cd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LoopedSpellCasterManager
+  instanceRoot: {fileID: 1669307496}
 --- !u!1 &1770549539
 GameObject:
   m_ObjectHideFlags: 0

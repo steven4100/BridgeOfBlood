@@ -2,7 +2,6 @@ using BridgeOfBlood.Data.Inventory;
 using BridgeOfBlood.Data.Shared;
 using BridgeOfBlood.Data.Shop;
 using EZServiceLocation;
-using Unity.Mathematics;
 using UnityEngine;
 
 /// <summary>
@@ -25,8 +24,6 @@ public class LabbingScene : MonoBehaviour
     /// <summary>Session-owned config (wallet, inventory); destroyed on teardown.</summary>
     GameConfig _runtimeConfig;
     CombatSimulationController _combatSimulation;
-    InputManager _inputManager;
-    LoopedSpellCasterController _spellCasterController;
     int _labRoundIndex;
 
     void Start()
@@ -36,19 +33,7 @@ public class LabbingScene : MonoBehaviour
 
     void Update()
     {
-        SpellCastRequest castRequest = default;
-        _inputManager.ProcessInput();
-        if (_spellCasterController.TryConsumeCast(out SpellInputContext input))
-        {
-            castRequest = new SpellCastRequest
-            {
-                requested = true,
-                origin = new float2(input.Origin.x, input.Origin.y),
-                direction = new float2(input.Direction.x, input.Direction.y)
-            };
-        }
-
-        _combatSimulation.Tick(Time.deltaTime, int.MaxValue, castRequest);
+        _combatSimulation.Tick(Time.deltaTime, int.MaxValue);
     }
 
     void OnGUI()
@@ -96,8 +81,6 @@ public class LabbingScene : MonoBehaviour
         _labRoundIndex = index;
         ApplyLabRound();
         _combatSimulation.ResetForNewRound();
-        _inputManager.ClearFocus();
-        _spellCasterController.ClearPending();
         RaiseRoundEnter();
         ServicesRegisteredEvent.Raise();
     }
@@ -130,10 +113,6 @@ public class LabbingScene : MonoBehaviour
 
         ApplyLabRound();
         _combatSimulation.ResetForNewRound();
-        _inputManager = new InputManager();
-        _inputManager.Init();
-        _spellCasterController = new LoopedSpellCasterController(_combatSimulation.LoopedSpellCaster);
-        _inputManager.RegisterInputReciever(_spellCasterController);
         RegisterSessionServices();
         RaiseRoundEnter();
     }
@@ -174,6 +153,7 @@ public class LabbingScene : MonoBehaviour
             new MapModifierSessionService());
         ServiceLocator.Current.RegisterInstance(_combatSimulation);
         ServiceLocator.Current.RegisterInstance<ISpellModificationService>(_combatSimulation);
+        ServiceLocator.Current.RegisterInstance<ISpellCastRequestService>(_combatSimulation);
         ServicesRegisteredEvent.Raise();
     }
 

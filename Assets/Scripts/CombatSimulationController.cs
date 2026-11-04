@@ -20,9 +20,9 @@ public sealed class CombatSimulationControllerConfig
 /// <summary>
 /// Owns combat simulation coordination: item evaluation, player, casting, time advance, simulation steps,
 /// and frame-complete events. Presentation is owned by <see cref="CombatPresentationDriver"/> via the event bus.
-/// Callers own cast-request gating and pass <c>spellLoopsPerRound</c> and a <see cref="SpellCastRequest"/> into <see cref="Tick"/>.
+/// Cast aims arrive through <see cref="ISpellCastRequestService"/> and are applied on the next <see cref="Tick"/>.
 /// </summary>
-public sealed class CombatSimulationController : ISpellModificationService
+public sealed class CombatSimulationController : ISpellModificationService, ISpellCastRequestService
 {
     static readonly float2 CastForward = new float2(-1f, 0f);
 
@@ -37,6 +37,7 @@ public sealed class CombatSimulationController : ISpellModificationService
     readonly ModificationCatalog _frameModifications = new ModificationCatalog();
     readonly List<ItemEvalResult> _lastItemResults = new List<ItemEvalResult>();
     readonly List<TelemetryStatArgs> _telemetrySubscriptionScratch = new List<TelemetryStatArgs>();
+    readonly Queue<SpellCastRequest> _pendingCastRequests = new Queue<SpellCastRequest>(4);
     IInventoryService _boundInventory;
     ISpellInventoryService _boundSpells;
 
@@ -103,6 +104,7 @@ public sealed class CombatSimulationController : ISpellModificationService
         _simulation.ResetForNewRound();
         _loopedSpellCaster.Reset();
         _loopedSpellCaster.ClearCastState();
+        ClearPendingCastRequests();
         _player.PlaceAtRightSide(_simulation.State.Playfield);
     }
 
@@ -122,10 +124,23 @@ public sealed class CombatSimulationController : ISpellModificationService
         MapModifierApplicator.ApplyMapModifiers(modifiers, _simulation);
     }
 
+    public void SubmitCastRequest(SpellCastRequest request)
+    {
+        if (!request.requested)
+            return;
+
+        _pendingCastRequests.Enqueue(request);
+    }
+
+    void ClearPendingCastRequests()
+    {
+        _pendingCastRequests.Clear();
+    }
+
     /// <summary>
-    /// One combat frame: evaluate items into frame mods, then cast / step / raise frame-complete.
+    /// One combat frame: evaluate items into frame mods, apply one buffered cast, then step and raise frame-complete.
     /// </summary>
-    public void Tick(float deltaTime, int spellLoopsPerRound, SpellCastRequest castRequest)
+    public void Tick(float deltaTime, int spellLoopsPerRound)
     {
         ModificationCatalog mods = _frameModifications;
         mods.ResetForFrame();
@@ -147,6 +162,8 @@ public sealed class CombatSimulationController : ISpellModificationService
         _simulation.SetFrameModifications(mods);
 
         var sim = _simulation.State;
+        SpellCastRequest castRequest = DequeueCastRequest();
+        bool acceptCast = castRequest.requested && _loopedSpellCaster.LoopCount < spellLoopsPerRound;
         float2 castForward = math.lengthsq(castRequest.direction) > 1e-8f
             ? castRequest.direction
             : CastForward;
@@ -154,7 +171,7 @@ public sealed class CombatSimulationController : ISpellModificationService
             sim.SimulationTime,
             castRequest.origin,
             castForward,
-            castRequest.requested,
+            acceptCast,
             mods,
             _config.RuntimeGameConfig.totalMana);
 
@@ -213,6 +230,14 @@ public sealed class CombatSimulationController : ISpellModificationService
 
         if (hasController)
             debugCtrl.NotifyFrameComplete();
+    }
+
+    SpellCastRequest DequeueCastRequest()
+    {
+        if (_pendingCastRequests.Count == 0)
+            return default;
+
+        return _pendingCastRequests.Dequeue();
     }
 
     void EvaluateItems(ModificationCatalog collection, int spellLoopsPerRound)

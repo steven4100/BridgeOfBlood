@@ -35,6 +35,9 @@ namespace BridgeOfBlood.Data.Spells
 		[Tooltip("Diegetic renderer instantiated per loop slot by SpellRenderManager. Leave empty for spells with no world-space representation.")]
 		public SpellRenderer rendererPrefab;
 
+		[Tooltip("Aim control instantiated per loop slot by LoopedSpellCasterManager. Required for spells the player casts.")]
+		public SpellCastController castControllerPrefab;
+
 		float IRandomElement.Weight
 		{
 			get => ((IRandomElement)shopItemDefinition).Weight;

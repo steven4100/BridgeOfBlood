@@ -44,3 +44,4 @@ MonoBehaviour:
   castAudio: {fileID: 0}
   icon: {fileID: 0}
   rendererPrefab: {fileID: 0}
+  castControllerPrefab: {fileID: 4817263950182736451, guid: e3a91c4d7b2f4a6e8d0c1b5a9f3e7d24, type: 3}

@@ -25,6 +25,7 @@ MonoBehaviour:
   - rid: 9100000000000831370
   - rid: 1399430006803791956
   visual: {fileID: 0}
+  rendererPrefab: {fileID: 640002002, guid: 7f2b9e4c1a6d48e3b5c0d8f2a9e6b174, type: 3}
   onDamageSound: {fileID: 11400000, guid: c8c9c7244ecabe24888b59279c10d0c9, type: 2}
   references:
     version: 2
@@ -81,4 +82,5 @@ MonoBehaviour:
     - rid: 9100000000000831370
       type: {class: KnockbackBehavior, ns: , asm: Assembly-CSharp}
       data:
-        knockbackStrength: 50
+        knockbackStrength: 452.97
+        useEntityDirection: 0

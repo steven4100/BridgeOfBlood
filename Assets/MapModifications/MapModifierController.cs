@@ -302,7 +302,8 @@ public sealed class MapModifierController : MonoBehaviour
             simulationAdvanced = simulationAdvanced,
             spellCastResult = default,
             playerPosition = new float2(playfield.xMax - 10f, playfield.center.y),
-            frameModifications = _emptyFrameModifications
+            frameModifications = _emptyFrameModifications,
+            knockbackEvents = _simulation.State.KnockbackEvents
         });
     }
 

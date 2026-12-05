@@ -15,7 +15,8 @@ public class KnockbackSystem
         NativeArray<DamageEvent>.ReadOnly damageEvents,
         NativeArray<AttackEntity>.ReadOnly attackEntities,
         NativeArray<KnockbackRuntime>.ReadOnly knockbacks,
-        EnemyBuffers enemies)
+        EnemyBuffers enemies,
+        NativeList<KnockbackEvent> outKnockbackEvents)
     {
         for (int i = 0; i < damageEvents.Length; i++)
         {
@@ -48,6 +49,11 @@ public class KnockbackSystem
 
             motion.knockbackVelocity += dir * knockback.strength;
             enemies.Motion[ei] = motion;
+            outKnockbackEvents.Add(new KnockbackEvent
+            {
+                enemyEntityId = ev.enemyEntityId,
+                strength = knockback.strength
+            });
         }
     }
 }

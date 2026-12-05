@@ -89,7 +89,7 @@ public static class CombatSimWaitRunner
             }
 
             StepOnce(simulation, fixedDeltaTime);
-            simulation.ClearFrameCombatEvents();
+            simulation.ClearUnobservedFrameCombatEvents();
             wait.NotifyTicked();
             ticks++;
         }

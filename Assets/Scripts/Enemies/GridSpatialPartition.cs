@@ -18,7 +18,7 @@ public class GridSpatialPartition : IDebugDrawable
     private readonly int _gridWidth;
     private readonly int _gridHeight;
     private readonly int _totalCells;
-    private readonly int _maxEnemyCount;
+    private int _maxEnemyCount;
 
     private NativeArray<int> _cellCounts;
     private NativeArray<int> _cellStarts;
@@ -72,12 +72,13 @@ public class GridSpatialPartition : IDebugDrawable
 
     /// <summary>
     /// Rebuilds cell buckets from motion positions. Does not reorder enemy column storage.
+    /// Grows the per-slot arrays when the slot count passes capacity, since slots are not recycled within a round.
     /// </summary>
     public void BuildFromPositions(NativeArray<EnemyMotion> motion, NativeArray<EnemyId> ids, int aliveCount)
     {
-        int slotCount = math.min(motion.Length, _maxEnemyCount);
-        int liveCount = math.min(aliveCount, _maxEnemyCount);
-        _lastBuildEnemyCount = liveCount;
+        EnsureSlotCapacity(motion.Length);
+        int slotCount = motion.Length;
+        _lastBuildEnemyCount = aliveCount;
 
         new GridSpatialPartitionSerialBuildJob
         {
@@ -97,6 +98,18 @@ public class GridSpatialPartition : IDebugDrawable
             SortedEnemyIndices = _sortedEnemyIndices,
             CellIndexByEnemy = _cellIndexByEnemy
         }.Schedule().Complete();
+    }
+
+    void EnsureSlotCapacity(int slotCount)
+    {
+        if (slotCount <= _maxEnemyCount)
+            return;
+
+        _maxEnemyCount = math.ceilpow2(slotCount);
+        _sortedEnemyIndices.Dispose();
+        _cellIndexByEnemy.Dispose();
+        _sortedEnemyIndices = new NativeArray<int>(_maxEnemyCount, Allocator.Persistent);
+        _cellIndexByEnemy = new NativeArray<int>(_maxEnemyCount, Allocator.Persistent);
     }
 
     /// <summary>

@@ -18,7 +18,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 41f330be07da5944d8a78091cb0d9386, type: 2}
   - {fileID: 11400000, guid: be1f8095bd6b208419dcaeae500cd1fa, type: 2}
   startingItems:
-  - {fileID: 11400000, guid: 88efeb027f1775e48a3f1e487f0cb1b5, type: 2}
   - {fileID: 11400000, guid: 8efbedf22cda31e4e82d9de6fe87cc44, type: 2}
   - {fileID: 11400000, guid: c7c2307d0f9612a459297e9bb4db4c2b, type: 2}
   - {fileID: 11400000, guid: 16864b5c395282b4e8a9107d3fc0f23d, type: 2}

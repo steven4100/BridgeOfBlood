@@ -223,7 +223,8 @@ public sealed class CombatSimulationController : ISpellModificationService, ISpe
             simulationAdvanced = advanceTime,
             spellCastResult = castResult,
             playerPosition = _player.Position,
-            frameModifications = mods
+            frameModifications = mods,
+            knockbackEvents = sim.KnockbackEvents
         });
 
         _simulation.ClearFrameCombatEvents();

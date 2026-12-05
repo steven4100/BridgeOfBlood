@@ -152,6 +152,8 @@ public class LabbingScene : MonoBehaviour
         ServiceLocator.Current.RegisterInstance<IMapModifierSessionService>(
             new MapModifierSessionService());
         ServiceLocator.Current.RegisterInstance(_combatSimulation);
+        ServiceLocator.Current.RegisterInstance<IAttackEntityQuery>(_combatSimulation.Simulation.AttackEntityManager);
+        ServiceLocator.Current.RegisterInstance<IEnemyQuery>(_combatSimulation.Simulation.EnemyManager);
         ServiceLocator.Current.RegisterInstance<ISpellModificationService>(_combatSimulation);
         ServiceLocator.Current.RegisterInstance<ISpellCastRequestService>(_combatSimulation);
         ServicesRegisteredEvent.Raise();

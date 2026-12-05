@@ -34,6 +34,8 @@ public sealed class HoveringSphereSpellRenderer : SpellRenderer
 	}
 
 	Mesh _mesh;
+	
+	[SerializeField]
 	Material _material;
 	bool _ownsMesh;
 	float _visualRadius = 1f;

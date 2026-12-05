@@ -94,6 +94,17 @@ public struct DamageEvent
 }
 
 /// <summary>
+/// Emitted by KnockbackSystem for each applied knockback impulse. Strength is the
+/// <see cref="KnockbackRuntime.strength"/> added to the enemy this application.
+/// Blittable for NativeList.
+/// </summary>
+public struct KnockbackEvent
+{
+    public EntityId enemyEntityId;
+    public float strength;
+}
+
+/// <summary>
 /// Emitted by per-ailment application systems when a status ailment is applied to an enemy.
 /// One event per ailment per hit (so a hit that triggers two ailments emits two events).
 /// Blittable for NativeList.

@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System;
 using EntityId = BridgeOfBlood.Data.Shared.EntityId;
 
-public class EnemyManager
+public class EnemyManager : IEnemyQuery
 {
     private const int DefaultGridMaxEnemies = 10000;
     private const float unitLengthPerCell = 50f;
@@ -22,6 +22,7 @@ public class EnemyManager
     private NativeList<EnemyPresentation> _presentation;
     private int _aliveCount;
     private int _spawnedThisRound;
+    private int _resetCount;
     private GridSpatialPartition _grid;
 
     public EnemyManager(Rect playfield)
@@ -120,6 +121,8 @@ public class EnemyManager
 
     /// <summary>
     /// Applies removals by stable id. Removing a live slot leaves a tombstone and never moves later slots.
+    /// Tombstones are kept until <see cref="Clear"/>, so a slot index names one enemy for the whole round and
+    /// presentation can map per-slot state by index (for example, corpses after death).
     /// </summary>
     public void ApplyRemovals(NativeList<EntityId> entityIds)
     {
@@ -136,7 +139,6 @@ public class EnemyManager
         slot.IsAlive = 0;
         _ids[id.Index] = slot;
         _status[id.Index] = 0;
-        _freeSlots.Add(id.Index);
         _aliveCount--;
     }
 
@@ -177,11 +179,14 @@ public class EnemyManager
         _presentation.Clear();
         _aliveCount = 0;
         _spawnedThisRound = 0;
+        _resetCount++;
     }
 
     public int EnemyCount => _aliveCount;
     public int SpawnedThisRound => _spawnedThisRound;
     public int SlotCount => _motion.Length;
+    public int ResetCount => _resetCount;
+    public EnemyBuffers Buffers => GetBuffers();
 
     public GridSpatialPartition Grid => _grid;
 

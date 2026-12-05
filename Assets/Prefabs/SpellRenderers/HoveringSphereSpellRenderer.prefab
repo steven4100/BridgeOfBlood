@@ -67,7 +67,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: 2100000, guid: 5cb69cd1c6441e44496eaf809f96136c, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -111,3 +111,4 @@ MonoBehaviour:
   idleColor: {r: 0.55, g: 0.2, b: 0.75, a: 0.85}
   onDeckColor: {r: 0.9, g: 0.2, b: 0.35, a: 0.95}
   impactColor: {r: 1, g: 0.7, b: 0.2, a: 1}
+  _material: {fileID: 2100000, guid: 5cb69cd1c6441e44496eaf809f96136c, type: 2}

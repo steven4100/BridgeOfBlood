@@ -56,6 +56,7 @@ public partial class GameSimulation
     private NativeList<EnemyHitEvent> _hitEvents;
     private NativeList<EnemyKilledEvent> _killEvents;
     private NativeList<DamageEvent> _damageEvents;
+    private NativeList<KnockbackEvent> _knockbackEvents;
     private NativeList<StatusAilmentAppliedEvent> _statusAilmentAppliedEvents;
     private NativeList<TickDamageEvent> _tickDamageEvents;
     private NativeHashMap<int, float> _shockDamageMultiplierScratch;
@@ -108,6 +109,7 @@ public partial class GameSimulation
         _hitEvents = new NativeList<EnemyHitEvent>(64, Allocator.Persistent);
         _killEvents = new NativeList<EnemyKilledEvent>(16, Allocator.Persistent);
         _damageEvents = new NativeList<DamageEvent>(64, Allocator.Persistent);
+        _knockbackEvents = new NativeList<KnockbackEvent>(64, Allocator.Persistent);
         _statusAilmentAppliedEvents = new NativeList<StatusAilmentAppliedEvent>(32, Allocator.Persistent);
         _tickDamageEvents = new NativeList<TickDamageEvent>(64, Allocator.Persistent);
         _shockDamageMultiplierScratch = new NativeHashMap<int, float>(256, Allocator.Persistent);
@@ -215,11 +217,28 @@ public partial class GameSimulation
     /// <summary>Clears transient combat event lists after consumers have read them this frame.</summary>
     public void ClearFrameCombatEvents()
     {
+        ClearTransientCombatEvents(clearAttackSpawns: true);
+    }
+
+    /// <summary>
+    /// Clears combat events for a tick no presentation consumer observed.
+    /// Spawn records stay so a later <see cref="SimulationCompleteEvent"/> can still adopt entities that remain alive.
+    /// </summary>
+    public void ClearUnobservedFrameCombatEvents()
+    {
+        ClearTransientCombatEvents(clearAttackSpawns: false);
+    }
+
+    void ClearTransientCombatEvents(bool clearAttackSpawns)
+    {
         _killEvents.Clear();
         _damageEvents.Clear();
+        _knockbackEvents.Clear();
         _tickDamageEvents.Clear();
         _statusAilmentAppliedEvents.Clear();
         _attackRemovalEvents.Clear();
+        if (clearAttackSpawns)
+            _attackEntityManager.ClearFrameSpawns();
     }
 
     /// <summary>
@@ -253,6 +272,7 @@ public partial class GameSimulation
         _hitEvents.Clear();
         _killEvents.Clear();
         _damageEvents.Clear();
+        _knockbackEvents.Clear();
         _statusAilmentAppliedEvents.Clear();
         _tickDamageEvents.Clear();
         _enemyRemovals.Clear();
@@ -273,6 +293,7 @@ public partial class GameSimulation
         if (_hitEvents.IsCreated) _hitEvents.Dispose();
         if (_killEvents.IsCreated) _killEvents.Dispose();
         if (_damageEvents.IsCreated) _damageEvents.Dispose();
+        if (_knockbackEvents.IsCreated) _knockbackEvents.Dispose();
         if (_statusAilmentAppliedEvents.IsCreated) _statusAilmentAppliedEvents.Dispose();
         if (_tickDamageEvents.IsCreated) _tickDamageEvents.Dispose();
         if (_shockDamageMultiplierScratch.IsCreated) _shockDamageMultiplierScratch.Dispose();
@@ -412,7 +433,7 @@ public partial class GameSimulation
             //       → [MapObjectHitModifiers]                      (pass-through bonuses on attack ids)
             //       → [DamageSystem] → _hitEvents, _killEvents,    (mutates attackEntities, enemies)
             //                          _damageEvents
-            //       → [KnockbackSystem]                            (mutates enemy motion from damage events)
+            //       → [KnockbackSystem]                            (mutates enemy motion; emits KnockbackEvent)
             //       → [AilmentSystem]                              (parallel track jobs → NativeLists, then apply slice + events)
             //       → [RecordRehit]                                (mutates internal rehit records)
 
@@ -460,7 +481,8 @@ public partial class GameSimulation
                 _damageEvents.AsArray().AsReadOnly(),
                 attackEntities.AsReadOnly(),
                 _attackEntityManager.GetKnockbacks().AsReadOnly(),
-                enemies);
+                enemies,
+                _knockbackEvents);
 
             var appliers = new AttackEntityManagerAilmentAppliers { Manager = _attackEntityManager };
             _ailmentSystem.ProcessAilmentApplication(

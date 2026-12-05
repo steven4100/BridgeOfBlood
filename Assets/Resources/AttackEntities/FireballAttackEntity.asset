@@ -22,7 +22,9 @@ MonoBehaviour:
   - rid: 5585034573601833022
   - rid: 9100000000000620524
   - rid: 9100000000000620525
+  - rid: 2045043586724528221
   visual: {fileID: 11400000, guid: 6c03777a1f3524145980b04cac24ecd0, type: 2}
+  rendererPrefab: {fileID: 640001002, guid: ad4f2b7e5a1c4913d8e6f0a2419c3b75, type: 3}
   onDamageSound: {fileID: 11400000, guid: c8c9c7244ecabe24888b59279c10d0c9, type: 2}
   references:
     version: 2
@@ -39,6 +41,11 @@ MonoBehaviour:
       data:
         isActive: 1
         maxEnemiesHit: 25
+    - rid: 2045043586724528221
+      type: {class: KnockbackBehavior, ns: , asm: Assembly-CSharp}
+      data:
+        knockbackStrength: 100
+        useEntityDirection: 1
     - rid: 4884261957644320834
       type: {class: OnHitEffectBehavior, ns: , asm: Assembly-CSharp}
       data:

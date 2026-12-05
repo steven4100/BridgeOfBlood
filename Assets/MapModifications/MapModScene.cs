@@ -56,6 +56,9 @@ public sealed class MapModScene : MonoBehaviour
             new Map(gameConfig.simulationSize.x, gameConfig.simulationSize.y),
             renderCamera);
         ServiceLocator.Current.RegisterInstance<IMapService>(_mapService);
+        ServiceLocator.Current.RegisterInstance<IAttackEntityQuery>(_simulation.AttackEntityManager);
+        ServiceLocator.Current.RegisterInstance<IEnemyQuery>(_simulation.EnemyManager);
+        ServicesRegisteredEvent.Raise();
         simulationZone
             .GetComponent<SimulationRectRenderer>()
             .SyncFrom(_simulation.State.Playfield);

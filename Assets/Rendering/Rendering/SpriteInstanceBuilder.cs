@@ -28,38 +28,19 @@ public class SpriteInstanceBuilder
     public SpriteInstanceData[] Buffer => _buffer;
     public int Count => _count;
 
-    public void Build(EnemyBuffers enemies, NativeArray<AttackEntity> attacks, NativeArray<EffectSprite> effectSprites = default)
+    public void Build(NativeArray<AttackEntity> attacks, NativeArray<EffectSprite> effectSprites = default)
     {
         _count = 0;
 
         if (_database == null || _database.frames == null || _database.frames.Length == 0)
             return;
 
-        int maxNeeded = enemies.AliveCount + attacks.Length + (effectSprites.IsCreated ? effectSprites.Length : 0);
+        int maxNeeded = attacks.Length + (effectSprites.IsCreated ? effectSprites.Length : 0);
         EnsureCapacity(maxNeeded);
 
         SpriteFrame[] frames = _database.frames;
         int dbLen = frames.Length;
-
-        for (int i = 0; i < enemies.Length; i++)
-        {
-            if (!enemies.IsLive(i))
-                continue;
-
-            EnemyMotion m = enemies.Motion[i];
-            EnemyPresentation pr = enemies.Presentation[i];
-            StatusAilmentFlag st = enemies.Status[i];
-            int dbIndex = ResolveDatabaseFrameIndex(in pr.visual, pr.visualTime, dbLen);
-            if (dbIndex < 0) continue;
-
-            SpriteFrame f = frames[dbIndex];
-            _buffer[_count++] = new SpriteInstanceData
-            {
-                positionScale = new float4(m.position.x, m.position.y, 0f, pr.visual.scale),
-                uvRect = new float4(f.uvMin, f.uvMax),
-                color = ComputeEnemyTint(st, in pr)
-            };
-        }
+      
 
         for (int i = 0; i < attacks.Length; i++)
         {

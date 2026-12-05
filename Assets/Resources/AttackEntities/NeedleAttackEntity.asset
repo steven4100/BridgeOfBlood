@@ -18,10 +18,10 @@ MonoBehaviour:
   - rid: 72257236218675262
   - rid: 4884261957644320832
   - rid: 4884261957644320833
-  - rid: 9019951869442916412
   - rid: 9100000000000307015
   - rid: 9100000000000307016
   visual: {fileID: 11400000, guid: 6a89cbba6c71e5440a3a15edec0394fe, type: 2}
+  rendererPrefab: {fileID: 640001002, guid: ad4f2b7e5a1c4913d8e6f0a2419c3b75, type: 3}
   onDamageSound: {fileID: 11400000, guid: c8c9c7244ecabe24888b59279c10d0c9, type: 2}
   references:
     version: 2
@@ -32,7 +32,7 @@ MonoBehaviour:
         isActive: 1
         mode: 1
         chainCount: 1
-        chainRange: 97.77
+        chainRange: 48.69
         targetSelect: 0
         excludePreviouslyHit: 0
     - rid: 4884261957644320832
@@ -43,17 +43,12 @@ MonoBehaviour:
       type: {class: OnKillEffectBehavior, ns: , asm: Assembly-CSharp}
       data:
         config: {fileID: 11400000, guid: 469335601d0786d4ea6b11cc3dd255c1, type: 2}
-    - rid: 9019951869442916412
-      type: {class: ApplyIgnitedBehavior, ns: , asm: Assembly-CSharp}
-      data:
-        isActive: 1
-        applyChance: 1
     - rid: 9100000000000307015
       type: {class: PhysicalDamageBehavior, ns: , asm: Assembly-CSharp}
       data:
         damageRange:
-          min: 25.0
-          max: 50.0
+          min: 10
+          max: 10
     - rid: 9100000000000307016
       type: {class: HitBoxBehavior, ns: , asm: Assembly-CSharp}
       data:

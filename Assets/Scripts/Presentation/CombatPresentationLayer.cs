@@ -60,7 +60,7 @@ public sealed class CombatPresentationLayer
 		}
 
 		SyncPlayerTransform(@event.playerPosition);
-		_spriteBuilder.Build(sim.EnemyBuffers, sim.AttackEntities, _effectSprites.GetEntities());
+		_spriteBuilder.Build(sim.AttackEntities, _effectSprites.GetEntities());
 		_spriteRenderer.Render(
 			_spriteBuilder.Buffer,
 			_spriteBuilder.Count,

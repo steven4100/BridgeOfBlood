@@ -1,9 +1,33 @@
+using System;
+using System.Collections.Generic;
 using BridgeOfBlood.Data.Shared;
 using BridgeOfBlood.Data.Spells;
 using Unity.Collections;
 using Unity.Mathematics;
-using System;
 using EntityId = BridgeOfBlood.Data.Shared.EntityId;
+
+/// <summary>
+/// One attack entity spawned this frame, paired with the authoring asset that produced it.
+/// The asset is the type id views filter on. Position and AoE radius are snapshotted at spawn because a
+/// one-frame pulse is removed — and its slot cleared — before presentation reads this log.
+/// Cleared with the other frame combat events after presentation reads it.
+/// </summary>
+public readonly struct AttackEntitySpawnRecord
+{
+    public readonly EntityId entityId;
+    public readonly AttackEntityData data;
+    public readonly float2 position;
+    /// <summary>Resolved hit radius at spawn: sphere radius, or half the longer rect side, times hitbox scale.</summary>
+    public readonly float aoeRadius;
+
+    public AttackEntitySpawnRecord(EntityId entityId, AttackEntityData data, float2 position, float aoeRadius)
+    {
+        this.entityId = entityId;
+        this.data = data;
+        this.position = position;
+        this.aoeRadius = aoeRadius;
+    }
+}
 
 /// <summary>
 /// Runtime state of a live attack entity (projectile, AoE, etc.).
@@ -38,7 +62,7 @@ public struct AttackEntity
 /// <see cref="EntityId"/> handles fail <see cref="IsValid"/>. Parallel policy lists stay index-aligned with slots.
 /// Call ValidateParallelLists / ValidateHitEvents (code owner) before passing data to systems; systems assume valid input.
 /// </summary>
-public class AttackEntityManager
+public class AttackEntityManager : IAttackEntityQuery
 {
     private NativeList<AttackEntity> _entities;
     private NativeList<byte> _alive;
@@ -62,6 +86,7 @@ public class AttackEntityManager
     private NativeList<CritRuntime> _crits;
     private NativeList<HitBoxRuntime> _hitBoxes;
     private NativeList<KnockbackRuntime> _knockbacks;
+    private readonly List<AttackEntitySpawnRecord> _frameSpawns = new List<AttackEntitySpawnRecord>();
     private int _aliveCount;
 
     public AttackEntityManager()
@@ -149,7 +174,38 @@ public class AttackEntityManager
             _lightningDamages[idx] = lightning;
         }
 
+        _frameSpawns.Add(new AttackEntitySpawnRecord(
+            id,
+            ctx.data,
+            entity.position,
+            ResolveSpawnAoeRadius(_hitBoxes[idx])));
         return id;
+    }
+
+    /// <summary>
+    /// Hit radius presentation should treat as this spawn's max AoE.
+    /// Sphere attacks use <see cref="HitBoxData.sphereRadius"/>. Rects use half the longer side.
+    /// </summary>
+    static float ResolveSpawnAoeRadius(in HitBoxRuntime hitBox)
+    {
+        float scale = hitBox.currentScale;
+        HitBoxData hitBoxData = hitBox.hitBox;
+        if (hitBoxData.isSphere)
+            return hitBoxData.sphereRadius * scale;
+        if (hitBoxData.isRect)
+            return math.max(hitBoxData.rectDimension.x, hitBoxData.rectDimension.y) * 0.5f * scale;
+        return 0f;
+    }
+
+    /// <summary>
+    /// Spawns since the last <see cref="ClearFrameSpawns"/>. Valid until frame combat events are cleared.
+    /// </summary>
+    public IReadOnlyList<AttackEntitySpawnRecord> FrameSpawns => _frameSpawns;
+
+    /// <summary>Drops the frame spawn log. Entity slots are unchanged.</summary>
+    public void ClearFrameSpawns()
+    {
+        _frameSpawns.Clear();
     }
 
     /// <summary>
@@ -225,6 +281,26 @@ public class AttackEntityManager
         && id.Index < _generations.Length
         && _alive[id.Index] != 0
         && _generations[id.Index] == id.Generation;
+
+    /// <summary>
+    /// O(1) liveness check for a handle. A reused slot fails because its generation no longer matches.
+    /// </summary>
+    public bool IsEntityAlive(EntityId id) => IsValid(id);
+
+    /// <summary>
+    /// Copies the live position for <paramref name="id"/>. Returns false when the handle is dead or stale.
+    /// </summary>
+    public bool TryGetPosition(EntityId id, out float2 position)
+    {
+        if (!IsValid(id))
+        {
+            position = default;
+            return false;
+        }
+
+        position = _entities[id.Index].position;
+        return true;
+    }
 
     public bool IsLive(int index) =>
         index >= 0 && index < _alive.Length && _alive[index] != 0;
@@ -385,6 +461,7 @@ public class AttackEntityManager
         _crits.Clear();
         _hitBoxes.Clear();
         _knockbacks.Clear();
+        _frameSpawns.Clear();
         _aliveCount = 0;
     }
 

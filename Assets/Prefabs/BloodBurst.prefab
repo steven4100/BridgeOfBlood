@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8373724816892524116}
   - component: {fileID: 6441752091471208100}
   - component: {fileID: 7547273986269901857}
-  - component: {fileID: 8837065339059458452}
+  - component: {fileID: 2340724891888014668}
   m_Layer: 0
   m_Name: BloodBurst
   m_TagString: Untagged
@@ -169,7 +169,7 @@ VFXRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
---- !u!114 &8837065339059458452
+--- !u!114 &2340724891888014668
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -178,10 +178,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 6943293100568084677}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8980fcb6ee69e1b4bb35a0d5d553dc69, type: 3}
+  m_Script: {fileID: 11500000, guid: 6c1e8a4b2d7f49e0b5a3c8d1f0e64729, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KillBurstVfxController
+  m_EditorClassIdentifier: Assembly-CSharp::HitBurstVfxController
   effect: {fileID: 6441752091471208100}
-  numParticles: 20
+  initialCapacity: 256
+  numParticles: 1
   particleSize: 10
-  killBurstPercent: 100
+  particlesAtFullHealth: 10

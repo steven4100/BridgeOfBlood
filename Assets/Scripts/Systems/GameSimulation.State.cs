@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using BridgeOfBlood.Data.Enemies;
 using BridgeOfBlood.Data.Shared;
 using Unity.Collections;
@@ -38,6 +39,12 @@ public partial class GameSimulation
         /// <summary>Damage events produced by the last StepDamage.</summary>
         public NativeArray<DamageEvent> DamageEvents => _owner._damageEvents.AsArray();
 
+        /// <summary>
+        /// Knockback impulses applied during the last StepDamage. Valid until
+        /// <see cref="GameSimulation.ClearFrameCombatEvents"/>.
+        /// </summary>
+        public NativeArray<KnockbackEvent> KnockbackEvents => _owner._knockbackEvents.AsArray();
+
         /// <summary>DoT / tick damage events produced during AilmentTime.</summary>
         public NativeArray<TickDamageEvent> TickDamageEvents => _owner._tickDamageEvents.AsArray();
 
@@ -54,6 +61,14 @@ public partial class GameSimulation
         /// </summary>
         public NativeArray<AttackEntityRemovalEvent> AttackEntityRemovalEvents =>
             _owner._attackRemovalEvents.AsArray();
+
+        /// <summary>
+        /// Attack entities spawned since the last observed frame clear. Carries the authoring asset
+        /// views use as a type id, plus spawn position and resolved AoE radius. Valid until
+        /// <see cref="GameSimulation.ClearFrameCombatEvents"/>.
+        /// </summary>
+        public IReadOnlyList<AttackEntitySpawnRecord> AttackEntitySpawns =>
+            _owner._attackEntityManager.FrameSpawns;
 
         public int EnemyCount => _owner._enemyManager.EnemyCount;
 

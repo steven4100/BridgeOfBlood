@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7c3e91b4d2f4e6a9b8c1d0e5f6a7b8c, type: 3}
+  m_Name: DefaultEnemyVisualPreset
+  m_EditorClassIdentifier: 
+  skeleton:
+    neckLength: 0.15
+    shoulderWidth: 0.4
+    torsoLength: 0.55
+    pelvisWidth: 0.2
+    shoulderToElbowLength: 0.3
+    elbowToHandLength: 0.28
+    hipToKneeLength: 0.3
+    kneeToFootLength: 0.3
+  originalPose:
+    kneeDistance: 0.45
+    limbHeightVariance: 40
+    limbAngleVariance: 35
+  jointLimits:
+    minElbowAngle: 120
+    minKneeAngle: 139
+    minHipAngle: 140
+  visual:
+    headRadius: 0.27
+    innerHeadRadius: 0.258
+    armRadius: 0.53
+    legRadius: 1.15
+    headBobAmplitude: 0.03
+    headBobFrequency: 0.89
+    innerHeadLookMaxOffset: 0.21
+    innerHeadLookMinDistance: 17.6
+  stroke:
+    controlPointOffset: {x: -0.48, y: 0.19}
+    controlPointRadius: 0.25
+    endRadius: 0.03
+    edgeMargin: 0.09
+  colors:
+    limb: {r: 0, g: 0, b: 0, a: 1}
+    head: {r: 0, g: 0, b: 0, a: 1}
+    innerHead: {r: 0.8207547, g: 0.8207547, b: 0.8207547, a: 1}
+  debugSkeleton:
+    headRadius: 0.13
+    capsuleRadius: 0.05

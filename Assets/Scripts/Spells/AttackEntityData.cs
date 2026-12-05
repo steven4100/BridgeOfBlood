@@ -23,6 +23,10 @@ public class AttackEntityData : ScriptableObject, ISerializationCallbackReceiver
 	[Tooltip("Sprite visual for atlas-based rendering. Run Tools > BridgeOfBlood > Rebuild Sprite Rendering Data after assigning.")]
 	public SpriteProvider visual;
 
+	[Header("Presentation")]
+	[Tooltip("View instantiated once per attack-entity type by AttackEntityRenderManager. Leave empty for no world-space view.")]
+	public AttackEntityRenderer rendererPrefab;
+
 	[Header("Audio")]
 	[Tooltip("Optional audio unit emitted when this attack deals damage.")]
 	public AudioUnit onDamageSound;

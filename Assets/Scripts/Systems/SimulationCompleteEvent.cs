@@ -1,5 +1,6 @@
 using BridgeOfBlood.Data.Shared;
 using BridgeOfBlood.Data.Spells;
+using Unity.Collections;
 using Unity.Mathematics;
 
 /// <summary>
@@ -18,4 +19,9 @@ public struct SimulationCompleteEvent : IEvent
     public float2 playerPosition;
     /// <summary>Resolved spell modifications for this frame. Valid only during the event callback.</summary>
     public ModificationCatalog frameModifications;
+    /// <summary>
+    /// Knockback impulses applied this frame. Valid only during the event callback. Present even when
+    /// <see cref="simulationState"/> is null (e.g. the knockback test bed).
+    /// </summary>
+    public NativeArray<KnockbackEvent> knockbackEvents;
 }

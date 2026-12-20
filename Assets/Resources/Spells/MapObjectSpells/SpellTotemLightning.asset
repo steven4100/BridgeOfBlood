@@ -33,7 +33,7 @@ MonoBehaviour:
     relativeToPlayerSpawnCriteria:
       offsetFromPlayer: {x: 0, y: 0}
     targetRange: 300.1
-  attackEntityData: {fileID: 11400000, guid: 251edd5e577f4f146a2555ba6663ad33, type: 2}
+  attackEntityData: {fileID: 11400000, guid: 50324512e9bd0cb40878029ea472497b, type: 2}
   baseMultiplier: 1
   castCompletionDuration: 1
   recastCooldown: 0

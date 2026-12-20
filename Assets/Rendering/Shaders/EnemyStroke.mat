@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: EnemyStroke
+  m_Shader: {fileID: 4800000, guid: c5d9e2a17f4b4c3e8d6a1b0f9e2c4d73, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _StrokeNoiseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _StrokeNormalMap:
+        m_Texture: {fileID: 2800000, guid: 11ace3dffed88a64ca119e37c5630713, type: 3}
+        m_Scale: {x: 6.77, y: 8.06}
+        m_Offset: {x: 1.97, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _EdgeNoiseStrength: 0
+    - _NoiseFrequency: 4.44
+    - _NormalStrength: 0.159
+    - _TipMaskLength: 0.469
+    - _TipPerforationScale: 5.42
+    - _TipPerforationStrength: 2
+    m_Colors:
+    - _HighlightColor: {r: 0.6603774, g: 0.6603774, b: 0.6603774, a: 1}
+    - _NormalSection: {r: 50.81, g: 0.09, b: 0, a: 0}
+    - _StrokeLightDir: {r: -3.5, g: -1.7, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

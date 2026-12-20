@@ -9,21 +9,22 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>
-/// Draws the flat stroke look for every enemy with one procedural draw. <see cref="Draw"/> converts rigid bodies to
-/// world-space <see cref="EnemyVisuals"/> and writes them into <c>_EnemyVisuals</c>; the shader projects each enemy for
-/// whichever camera is rendering and builds a camera-facing quad around it. Call <see cref="Draw"/> once per frame.
-/// Two buffers alternate so a frame never writes the buffer the GPU is still reading.
+/// Draws each enemy's head and eye, and hands the body's strokes to <see cref="StrokeRenderer"/>. <see cref="Draw"/>
+/// converts rigid bodies to world-space <see cref="EnemyVisuals"/> plus two <see cref="Stroke"/>s per body. The shaders
+/// project each quad for whichever camera is rendering. Call <see cref="Draw"/> once per frame. Two buffers of each
+/// kind alternate so a frame never writes the buffer the GPU is still reading.
 /// </summary>
 public class EnemyScreenSpaceRenderer : MonoBehaviour
 {
     const int InitialCapacity = 1024;
     const int JobBatchSize = 64;
+    // World units toward the camera from the stroke plane. Both draws share the transparent queue, so this keeps the
+    // head in front of the limbs whichever one the camera sorts first.
+    const float HeadDepthBias = -0.001f;
     // Two triangles per enemy, generated from SV_VertexID in EnemyScreenSpace.shader.
     const int VerticesPerEnemy = 6;
 
     static readonly int PropEnemyVisuals = Shader.PropertyToID("_EnemyVisuals");
-    static readonly int PropStrokeRadii = Shader.PropertyToID("_EnemyStrokeRadii");
-    static readonly int PropLimbColor = Shader.PropertyToID("_EnemyLimbColor");
     static readonly int PropHeadColor = Shader.PropertyToID("_EnemyHeadColor");
     static readonly int PropInnerHeadColor = Shader.PropertyToID("_EnemyInnerHeadColor");
     static readonly int PropDepthOffset = Shader.PropertyToID("_EnemyDepthOffset");
@@ -32,18 +33,19 @@ public class EnemyScreenSpaceRenderer : MonoBehaviour
     [Tooltip("BridgeOfBlood/EnemyScreenSpace material.")]
     [SerializeField] Material material;
     [SerializeField] EnemyVisualPreset preset;
+    [Tooltip("Draws the quadratic strokes this renderer emits for each body.")]
+    [SerializeField] StrokeRenderer strokes;
 
     IMapService _map;
     MaterialPropertyBlock _properties;
     GraphicsBuffer[] _visualsBuffers;
-    NativeArray<float3> _bounds;
+    readonly StrokeBuffer _strokeBuffer = new StrokeBuffer();
     int _capacity;
     int _bufferIndex;
 
     void OnEnable()
     {
         _properties = new MaterialPropertyBlock();
-        _bounds = new NativeArray<float3>(2, Allocator.Persistent);
         AllocateBuffers(InitialCapacity);
         ServicesRegisteredEvent.SubscribeAndCatchUp(OnServicesRegistered);
     }
@@ -52,7 +54,7 @@ public class EnemyScreenSpaceRenderer : MonoBehaviour
     {
         ServicesRegisteredEvent.Unsubscribe(OnServicesRegistered);
         ReleaseBuffers();
-        _bounds.Dispose();
+        _strokeBuffer.Dispose();
         _map = null;
     }
 
@@ -61,7 +63,7 @@ public class EnemyScreenSpaceRenderer : MonoBehaviour
         _map = ServiceLocator.Current.GetService<IMapService>(throwError: false);
     }
 
-    /// <param name="showInnerHead">1 draws the eye for that body; 0 keeps strokes/head but hides the inner circle (dead bodies).</param>
+    /// <param name="showInnerHead">1 draws the eye for that body; 0 hides the inner circle.</param>
     /// <param name="depthOffset">
     /// World units added to each enemy's distance from the camera. Negative moves strokes toward the camera, in front of
     /// debug geometry, without shifting them on screen.
@@ -78,8 +80,8 @@ public class EnemyScreenSpaceRenderer : MonoBehaviour
             AllocateBuffers(Mathf.NextPowerOfTwo(count));
         }
 
-        EnemyStrokeConfig stroke = preset.stroke;
-        EnemyVisualConfig visual = preset.visual;
+        EnemyStrokeConfig stroke = preset.ScaledStroke;
+        EnemyVisualConfig visual = preset.ScaledVisual;
         float time = Time.time;
         NativeArray<float3> innerHeadOffsets = new NativeArray<float3>(count, Allocator.TempJob);
         JobHandle aim = default;
@@ -97,9 +99,11 @@ public class EnemyScreenSpaceRenderer : MonoBehaviour
             }.Schedule(count, JobBatchSize);
         }
 
+        int strokeCount = count * BuildEnemyVisualsJob.StrokesPerBody;
         GraphicsBuffer visualsBuffer = _visualsBuffers[_bufferIndex];
         _bufferIndex ^= 1;
         NativeArray<EnemyVisuals> visuals = visualsBuffer.LockBufferForWrite<EnemyVisuals>(0, count);
+        NativeArray<Stroke> strokeRows = _strokeBuffer.Write(strokeCount);
         JobHandle build = new BuildEnemyVisualsJob
         {
             Positions = positions,
@@ -112,42 +116,33 @@ public class EnemyScreenSpaceRenderer : MonoBehaviour
             HeadBobAmplitude = visual.headBobAmplitude,
             HeadBobFrequency = visual.headBobFrequency,
             Time = time,
-            OutVisuals = visuals
+            OutVisuals = visuals,
+            OutStrokes = strokeRows
         }.Schedule(count, JobBatchSize, aim);
-        JobHandle bounds = new EnemyVisualsBoundsJob
-        {
-            Positions = positions,
-            Active = active,
-            Margin = math.max(visual.headRadius + visual.headBobAmplitude, math.length((float2)stroke.controlPointOffset)),
-            OutMinMax = _bounds
-        }.Schedule();
-        JobHandle.CombineDependencies(build, bounds).Complete();
+        build.Complete();
         innerHeadOffsets.Dispose();
         visualsBuffer.UnlockBufferAfterWrite<EnemyVisuals>(count);
+        GraphicsBuffer strokeBuffer = _strokeBuffer.EndWrite(strokeCount);
 
-        Vector3 min = _bounds[0];
-        Vector3 max = _bounds[1];
-        // An inverted box means every row was invisible.
-        if (min.x > max.x)
-            return;
-
-        float padding = Mathf.Max(stroke.controlPointRadius, stroke.endRadius) + stroke.edgeMargin;
         EnemyColorConfig colors = preset.colors;
+        strokes.Draw(strokeBuffer, strokeCount, new StrokeStyle
+        {
+            controlPointRadius = stroke.controlPointRadius,
+            endRadius = stroke.endRadius,
+            edgeMargin = stroke.edgeMargin,
+            color = colors.limb
+        }, depthOffset);
+
         _properties.SetBuffer(PropEnemyVisuals, visualsBuffer);
-        _properties.SetVector(PropStrokeRadii, new Vector4(stroke.controlPointRadius, stroke.endRadius, 0f, 0f));
-        _properties.SetColor(PropLimbColor, colors.limb);
         _properties.SetColor(PropHeadColor, colors.head);
         _properties.SetColor(PropInnerHeadColor, colors.innerHead);
-        _properties.SetFloat(PropDepthOffset, depthOffset);
-        _properties.SetFloat(PropBoundsPadding, padding);
-
-        Bounds worldBounds = new Bounds((min + max) * 0.5f, max - min);
-        worldBounds.Expand(2f * (padding + Mathf.Abs(depthOffset)));
+        _properties.SetFloat(PropDepthOffset, depthOffset + HeadDepthBias);
+        _properties.SetFloat(PropBoundsPadding, stroke.edgeMargin);
 
         RenderParams renderParams = new RenderParams(material)
         {
             layer = gameObject.layer,
-            worldBounds = worldBounds,
+            worldBounds = StrokeRenderer.AlwaysVisible,
             shadowCastingMode = ShadowCastingMode.Off,
             receiveShadows = false,
             lightProbeUsage = LightProbeUsage.Off,
@@ -186,8 +181,8 @@ public class EnemyScreenSpaceRenderer : MonoBehaviour
         if (_visualsBuffers == null)
             return;
 
-        for (int i = 0; i < _visualsBuffers.Length; i++)
-            _visualsBuffers[i].Dispose();
+        _visualsBuffers[0].Dispose();
+        _visualsBuffers[1].Dispose();
         _visualsBuffers = null;
     }
 }

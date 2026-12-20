@@ -139,6 +139,19 @@ namespace BridgeOfBlood.Data.Enemies
 			hipToKneeLength = 0.42f,
 			kneeToFootLength = 0.4f
 		};
+
+		/// <summary>Every length multiplied by <paramref name="scale"/>.</summary>
+		public EnemySkeletonConfig Scaled(float scale) => new EnemySkeletonConfig
+		{
+			neckLength = neckLength * scale,
+			shoulderWidth = shoulderWidth * scale,
+			torsoLength = torsoLength * scale,
+			pelvisWidth = pelvisWidth * scale,
+			shoulderToElbowLength = shoulderToElbowLength * scale,
+			elbowToHandLength = elbowToHandLength * scale,
+			hipToKneeLength = hipToKneeLength * scale,
+			kneeToFootLength = kneeToFootLength * scale
+		};
 	}
 
 	/// <summary>How far elbows, knees, and hips may fold, as the inner angle at the joint (180 is a straight limb).</summary>
@@ -453,6 +466,14 @@ namespace BridgeOfBlood.Data.Enemies
 			limbHeightVariance = 40f,
 			limbAngleVariance = 35f
 		};
+
+		/// <summary>Knee distance multiplied by <paramref name="scale"/>; the variances are angles and stay put.</summary>
+		public EnemyOriginalPoseConfig Scaled(float scale)
+		{
+			EnemyOriginalPoseConfig scaled = this;
+			scaled.kneeDistance *= scale;
+			return scaled;
+		}
 	}
 
 	public static class EnemyRigidBodyFactory

@@ -40,10 +40,15 @@ public struct AimEnemyInnerHeadsJob : IJobParallelFor
     }
 }
 
-/// <summary>Writes one visual per rigid body; row <c>i</c> is body <c>i</c>. An inactive body yields an invisible row.</summary>
+/// <summary>
+/// Writes one visual per rigid body and <see cref="StrokesPerBody"/> strokes (left, then right).
+/// Row <c>i</c> is body <c>i</c>; its strokes are <c>i * StrokesPerBody</c> and the next slot. An inactive body yields an invisible row and invisible strokes.
+/// </summary>
 [BurstCompile]
 public struct BuildEnemyVisualsJob : IJobParallelFor
 {
+    public const int StrokesPerBody = 2;
+
     [ReadOnly] public NativeArray<float3> Positions;
     [ReadOnly] public NativeArray<byte> Active;
     [ReadOnly] public NativeArray<byte> ShowInnerHead;
@@ -63,12 +68,18 @@ public struct BuildEnemyVisualsJob : IJobParallelFor
     /// <summary>Elapsed seconds used for the bob phase.</summary>
     public float Time;
     [WriteOnly] public NativeArray<EnemyVisuals> OutVisuals;
+    /// <summary>Length is <c>Active.Length * <see cref="StrokesPerBody"/></c>. Handed to <see cref="StrokeRenderer"/>.</summary>
+    /// <remarks>Body <c>i</c> writes only rows <c>i * StrokesPerBody</c> .. <c>+ StrokesPerBody - 1</c>, so parallel writes never overlap.</remarks>
+    [WriteOnly, NativeDisableParallelForRestriction] public NativeArray<Stroke> OutStrokes;
 
     public void Execute(int index)
     {
+        int strokeIndex = index * StrokesPerBody;
         if (Active[index] == 0)
         {
             OutVisuals[index] = default;
+            OutStrokes[strokeIndex] = default;
+            OutStrokes[strokeIndex + 1] = default;
             return;
         }
 
@@ -89,20 +100,30 @@ public struct BuildEnemyVisualsJob : IJobParallelFor
         float3 headPosition = Positions[offset + HumanoidTopology.Head] + up * bob;
         bool showEye = ShowInnerHead[index] != 0;
 
-        OutVisuals[index] = new EnemyVisuals
+        OutStrokes[strokeIndex] = new Stroke
         {
-            stroke1 = new QuadraticBezier
+            curve = new QuadraticBezier
             {
                 p0 = Positions[offset + HumanoidTopology.LeftHand],
                 p1 = (leftShoulder + hip) * 0.5f + offset1,
                 p2 = Positions[offset + HumanoidTopology.LeftFoot]
             },
-            stroke2 = new QuadraticBezier
+            planeAnchor = hip,
+            visible = 1f
+        };
+        OutStrokes[strokeIndex + 1] = new Stroke
+        {
+            curve = new QuadraticBezier
             {
                 p0 = Positions[offset + HumanoidTopology.RightHand],
                 p1 = (rightShoulder + hip) * 0.5f + offset2,
                 p2 = Positions[offset + HumanoidTopology.RightFoot]
             },
+            planeAnchor = hip,
+            visible = 1f
+        };
+        OutVisuals[index] = new EnemyVisuals
+        {
             headPosition = headPosition,
             headRadius = HeadRadius,
             planeAnchor = hip,
@@ -110,50 +131,5 @@ public struct BuildEnemyVisualsJob : IJobParallelFor
             innerHeadPosition = headPosition + InnerHeadOffsets[index],
             innerHeadRadius = showEye ? HeadRadius * InnerHeadRadiusFraction : 0f
         };
-    }
-}
-
-/// <summary>World AABB of every active body's rendered joints, padded for head radius and control-point offset, for draw culling.</summary>
-[BurstCompile]
-public struct EnemyVisualsBoundsJob : IJob
-{
-    [ReadOnly] public NativeArray<float3> Positions;
-    [ReadOnly] public NativeArray<byte> Active;
-    public float Margin;
-    /// <summary>[0] = min, [1] = max.</summary>
-    [WriteOnly] public NativeArray<float3> OutMinMax;
-
-    public void Execute()
-    {
-        float3 min = new float3(float.MaxValue);
-        float3 max = new float3(float.MinValue);
-        for (int i = 0; i < Active.Length; i++)
-        {
-            if (Active[i] == 0)
-                continue;
-
-            int offset = i * HumanoidTopology.ParticleCount;
-            float3 hip = Positions[offset + HumanoidTopology.Hip];
-            float3 leftShoulder = Positions[offset + HumanoidTopology.LeftShoulder];
-            float3 rightShoulder = Positions[offset + HumanoidTopology.RightShoulder];
-            float3 head = Positions[offset + HumanoidTopology.Head];
-            float3 leftHand = Positions[offset + HumanoidTopology.LeftHand];
-            float3 rightHand = Positions[offset + HumanoidTopology.RightHand];
-            float3 leftFoot = Positions[offset + HumanoidTopology.LeftFoot];
-            float3 rightFoot = Positions[offset + HumanoidTopology.RightFoot];
-
-            min = math.min(min, math.min(math.min(hip, head), math.min(leftShoulder, rightShoulder)));
-            max = math.max(max, math.max(math.max(hip, head), math.max(leftShoulder, rightShoulder)));
-            min = math.min(min, math.min(math.min(leftHand, rightHand), math.min(leftFoot, rightFoot)));
-            max = math.max(max, math.max(math.max(leftHand, rightHand), math.max(leftFoot, rightFoot)));
-        }
-
-        if (min.x <= max.x)
-        {
-            min -= Margin;
-            max += Margin;
-        }
-        OutMinMax[0] = min;
-        OutMinMax[1] = max;
     }
 }

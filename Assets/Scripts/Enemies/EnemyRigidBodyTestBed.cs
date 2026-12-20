@@ -54,7 +54,6 @@ public class EnemyRigidBodyTestBed : MonoBehaviour
     void OnEnable()
     {
         _bodies = new EnemyRigidBodyBuffers(enemyCount, Allocator.Persistent);
-        _constraints = EnemyRigidBodyFactory.CreateConstraints(preset.skeleton, preset.originalPose, preset.jointLimits, Allocator.Persistent);
         Respawn();
     }
 
@@ -89,6 +88,11 @@ public class EnemyRigidBodyTestBed : MonoBehaviour
         if (!_bodies.IsCreated)
             return;
 
+        // Rebuilt so preset edits (such as scale) apply on respawn.
+        if (_constraints.IsCreated)
+            _constraints.Dispose();
+        _constraints = EnemyRigidBodyFactory.CreateConstraints(preset.ScaledSkeleton, preset.ScaledOriginalPose, preset.jointLimits, Allocator.Persistent);
+
         var rng = new Unity.Mathematics.Random(math.max(seed, 1u));
         Vector3 center = transform.position;
         _bodies.Resize(enemyCount);
@@ -101,7 +105,7 @@ public class EnemyRigidBodyTestBed : MonoBehaviour
             Quaternion rotation = Quaternion.Euler(0f, rng.NextFloat(0f, 360f), 0f)
                 * Quaternion.Euler(rng.NextFloat(-maxTiltDegrees, maxTiltDegrees), 0f, rng.NextFloat(-maxTiltDegrees, maxTiltDegrees));
 
-            EnemyRigidBodyFactory.WriteUprightPose(ref _bodies, i, preset.skeleton, preset.originalPose, preset.jointLimits,
+            EnemyRigidBodyFactory.WriteUprightPose(ref _bodies, i, preset.ScaledSkeleton, preset.ScaledOriginalPose, preset.jointLimits,
                 Matrix4x4.TRS(position, rotation, Vector3.one), rng.NextUInt() | 1u);
         }
     }

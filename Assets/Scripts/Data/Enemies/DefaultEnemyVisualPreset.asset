@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7c3e91b4d2f4e6a9b8c1d0e5f6a7b8c, type: 3}
   m_Name: DefaultEnemyVisualPreset
   m_EditorClassIdentifier: 
+  scale: 2
   skeleton:
     neckLength: 0.15
     shoulderWidth: 0.4
@@ -30,8 +31,8 @@ MonoBehaviour:
     minKneeAngle: 139
     minHipAngle: 140
   visual:
-    headRadius: 0.27
-    innerHeadRadius: 0.258
+    headRadius: 0.22
+    innerHeadRadius: 0.3
     armRadius: 0.53
     legRadius: 1.15
     headBobAmplitude: 0.03
@@ -41,12 +42,12 @@ MonoBehaviour:
   stroke:
     controlPointOffset: {x: -0.48, y: 0.19}
     controlPointRadius: 0.25
-    endRadius: 0.03
-    edgeMargin: 0.09
+    endRadius: 0.1
+    edgeMargin: 0.1
   colors:
-    limb: {r: 0, g: 0, b: 0, a: 1}
-    head: {r: 0, g: 0, b: 0, a: 1}
-    innerHead: {r: 0.8207547, g: 0.8207547, b: 0.8207547, a: 1}
+    limb: {r: 0.103773594, g: 0.103773594, b: 0.103773594, a: 1}
+    head: {r: 0.101960786, g: 0.101960786, b: 0.101960786, a: 1}
+    innerHead: {r: 0.8113208, g: 0.7908133, b: 0.70033824, a: 1}
   debugSkeleton:
     headRadius: 0.13
     capsuleRadius: 0.05

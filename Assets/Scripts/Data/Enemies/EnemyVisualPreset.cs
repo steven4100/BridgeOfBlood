@@ -40,6 +40,19 @@ namespace BridgeOfBlood.Data.Enemies
 			innerHeadLookMaxOffset = 0.06f,
 			innerHeadLookMinDistance = 0.5f
 		};
+
+		/// <summary>Every world-unit distance multiplied by <paramref name="scale"/>. The eye fraction and bob frequency stay put.</summary>
+		public EnemyVisualConfig Scaled(float scale)
+		{
+			EnemyVisualConfig scaled = this;
+			scaled.headRadius *= scale;
+			scaled.armRadius *= scale;
+			scaled.legRadius *= scale;
+			scaled.headBobAmplitude *= scale;
+			scaled.innerHeadLookMaxOffset *= scale;
+			scaled.innerHeadLookMinDistance *= scale;
+			return scaled;
+		}
 	}
 
 	[System.Serializable]
@@ -77,6 +90,15 @@ namespace BridgeOfBlood.Data.Enemies
 			endRadius = 0.03f,
 			edgeMargin = 0.05f
 		};
+
+		/// <summary>Offset, widths, and margin multiplied by <paramref name="scale"/>.</summary>
+		public EnemyStrokeConfig Scaled(float scale) => new EnemyStrokeConfig
+		{
+			controlPointOffset = controlPointOffset * scale,
+			controlPointRadius = controlPointRadius * scale,
+			endRadius = endRadius * scale,
+			edgeMargin = edgeMargin * scale
+		};
 	}
 
 	/// <summary>Colors for the screen-space limbs and the two head circles.</summary>
@@ -99,6 +121,10 @@ namespace BridgeOfBlood.Data.Enemies
 	[CreateAssetMenu(fileName = "EnemyVisualPreset", menuName = "BridgeOfBlood/Enemies/Enemy Visual Preset")]
 	public class EnemyVisualPreset : ScriptableObject
 	{
+		[Tooltip("Uniform size multiplier. Scales every length below (skeleton, knee distance, head, strokes, bob, eye look); angles, colors, and frequencies stay put.")]
+		[Min(0.01f)]
+		public float scale = 1f;
+
 		public EnemySkeletonConfig skeleton = EnemySkeletonConfig.Default;
 		public EnemyOriginalPoseConfig originalPose = EnemyOriginalPoseConfig.Default;
 		public EnemyJointLimitConfig jointLimits = EnemyJointLimitConfig.Default;
@@ -107,8 +133,14 @@ namespace BridgeOfBlood.Data.Enemies
 		public EnemyColorConfig colors = EnemyColorConfig.Default;
 		public EnemyDebugSkeletonVisualationConfig debugSkeleton = EnemyDebugSkeletonVisualationConfig.Default;
 
+		public EnemySkeletonConfig ScaledSkeleton => skeleton.Scaled(scale);
+		public EnemyOriginalPoseConfig ScaledOriginalPose => originalPose.Scaled(scale);
+		public EnemyVisualConfig ScaledVisual => visual.Scaled(scale);
+		public EnemyStrokeConfig ScaledStroke => stroke.Scaled(scale);
+
 		void OnValidate()
 		{
+			scale = Mathf.Max(scale, 0.01f);
 			visual.headRadius = Mathf.Max(visual.headRadius, 0f);
 			visual.innerHeadRadius = Mathf.Clamp01(visual.innerHeadRadius);
 			visual.armRadius = Mathf.Max(visual.armRadius, 0f);

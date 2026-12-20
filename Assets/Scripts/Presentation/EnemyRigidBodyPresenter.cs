@@ -12,8 +12,7 @@ using UnityEngine;
 ///
 /// Body <c>i</c> represents slot <c>i</c> for the whole round (slots are not recycled until the round resets). Each frame
 /// a live slot's hip XZ is written to the enemy; limbs are left alone so the solver pulls them. Knockback events kick the
-/// hip upward; gravity owns Y. Dead slots keep their body (solved without hip lock, drawn without the inner eye). Map-object
-/// slots hold an inactive body that is neither solved nor drawn.
+/// hip upward; gravity owns Y. Dead slots and map-object slots hold an inactive body that is neither solved nor drawn.
 /// </summary>
 /// <remarks>
 /// Bodies are built with the playfield's rotation and no scale, so preset lengths, stroke radii, and gravity are all in
@@ -61,7 +60,6 @@ public sealed class EnemyRigidBodyPresenter : MonoBehaviour
 	void OnEnable()
 	{
 		_bodies = new EnemyRigidBodyBuffers(0, Allocator.Persistent);
-		_constraints = EnemyRigidBodyFactory.CreateConstraints(preset.skeleton, preset.originalPose, preset.jointLimits, Allocator.Persistent);
 		_tracking = new NativeList<byte>(Allocator.Persistent);
 		_hipLockXZ = new NativeList<float2>(Allocator.Persistent);
 		SharedGameEventBus.Bus.SubscribeTo<SimulationCompleteEvent>(OnSimulationComplete);
@@ -148,7 +146,7 @@ public sealed class EnemyRigidBodyPresenter : MonoBehaviour
 				continue;
 			}
 
-			EnemyRigidBodyFactory.WriteUprightPose(ref _bodies, bodyIndex, preset.skeleton, preset.originalPose, preset.jointLimits,
+			EnemyRigidBodyFactory.WriteUprightPose(ref _bodies, bodyIndex, preset.ScaledSkeleton, preset.ScaledOriginalPose, preset.jointLimits,
 				Matrix4x4.TRS(HipTarget(localToWorld, position), rotation, Vector3.one), (uint)(i + 1));
 			_tracking.Add(1);
 		}
@@ -171,7 +169,7 @@ public sealed class EnemyRigidBodyPresenter : MonoBehaviour
 
 			if (ids[i].IsAlive == 0)
 			{
-				// Keep the body active so the corpse still draws and settles; tracking off drops hip lock and the eye.
+				_bodies.active[i] = 0;
 				_tracking[i] = 0;
 				continue;
 			}
@@ -216,9 +214,13 @@ public sealed class EnemyRigidBodyPresenter : MonoBehaviour
 		return localToWorld.MultiplyPoint3x4(new Vector3(position.x, position.y, 0f));
 	}
 
+	/// <summary>Also rebuilds the constraints, so preset edits (such as <c>scale</c>) apply from the next round.</summary>
 	void ClearBodies()
 	{
 		_bodies.Clear();
 		_tracking.Clear();
+		if (_constraints.IsCreated)
+			_constraints.Dispose();
+		_constraints = EnemyRigidBodyFactory.CreateConstraints(preset.ScaledSkeleton, preset.ScaledOriginalPose, preset.jointLimits, Allocator.Persistent);
 	}
 }

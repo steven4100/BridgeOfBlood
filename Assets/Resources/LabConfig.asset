@@ -41,9 +41,9 @@ MonoBehaviour:
       data:
         spawnTable: {fileID: 11400000, guid: 4b19a709f1f50f044988ec7136bd03db, type: 2}
         centerOffsetNormalized: {x: 0, y: 0}
-        cellSize: 20
-        threshold: 0.576
-        seed: 1
+        cellSize: 25
+        threshold: 0.491
+        seed: 52
         layers:
         - enabled: 1
           type: 0

@@ -1438,7 +1438,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dbed9b58983ef184c8caf3dd84388cd5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LoopedSpellCasterManager
+  m_EditorClassIdentifier: Assembly-CSharp::SpellCastControllerHost
   instanceRoot: {fileID: 1669307496}
 --- !u!1 &812345001
 GameObject:

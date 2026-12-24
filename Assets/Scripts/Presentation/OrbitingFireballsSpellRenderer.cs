@@ -77,9 +77,8 @@ public sealed class OrbitingFireballsSpellRenderer : SpellRenderer
 
 	protected override bool IsPreviewDirty()
 	{
-		AttackEntityEmitter emitter = Spell.Definition.attackEntityEmitter;
 		int emitCount = SpellModificationsApplicator.ResolveEmitCount(
-			FrameMods, emitter.baseEmitCount, AttributeMask);
+			FrameMods, Spell.Definition.baseEmitCount, AttributeMask);
 		HitBoxData hitBox = AttackEntityModificationApplicator.ResolveHitBox(
 			Spell.Definition.attackEntityData, FrameMods, AttributeMask);
 		float visualRadius = Mathf.Max(minRadius, ResolveHitBoxRadius(hitBox) * hitBoxRadiusScale);

@@ -12,7 +12,7 @@ using UnityEngine.Rendering;
 /// </summary>
 /// <remarks>
 /// Play mode draws from <c>LateUpdate</c>. Edit mode draws from <see cref="RenderPipelineManager.beginContextRendering"/>
-/// so the shape shows in the Scene view without a player loop update (used by the Stroke Shape Editor preview).
+/// so a baked shape shows in the Scene view without a player loop update.
 /// </remarks>
 [ExecuteAlways]
 public class StrokeShapeRenderer : MonoBehaviour
@@ -65,7 +65,7 @@ public class StrokeShapeRenderer : MonoBehaviour
         if (Application.isPlaying)
             return;
 
-        // Editor previews (inspector thumbnails, the Stroke Shape Editor panes) render their own context; skip them.
+        // Editor previews (inspector thumbnails) render their own context; skip them.
         foreach (Camera camera in cameras)
         {
             if (camera.cameraType == CameraType.SceneView || camera.cameraType == CameraType.Game)

@@ -25,7 +25,7 @@ public struct ItemEvalResult
 [DefaultExecutionOrder(-40)]
 public class GameManager : MonoBehaviour
 {
-
+//test
     [SerializeField] Camera renderCamera;
     [SerializeField] GameConfig gameConfig;
     [SerializeField] SimulationDebugController debugController;

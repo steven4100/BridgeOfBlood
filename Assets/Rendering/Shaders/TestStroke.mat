@@ -33,12 +33,12 @@ Material:
         m_Offset: {x: 9.15, y: 0.46}
     m_Ints: []
     m_Floats:
-    - _EdgeNoiseStrength: 0.1
-    - _NoiseFrequency: 11.1
+    - _EdgeNoiseStrength: 0.215
+    - _NoiseFrequency: -9.14
     - _NormalStrength: 0.141
-    - _TipMaskLength: 0.101
-    - _TipPerforationScale: -130.27
-    - _TipPerforationStrength: 1.308
+    - _TipMaskLength: 0.5
+    - _TipPerforationScale: 135.6
+    - _TipPerforationStrength: 0.81
     m_Colors:
     - _HighlightColor: {r: 0.6556604, g: 0.9539901, b: 1, a: 1}
     - _NormalSection: {r: 0.52, g: 0.5, b: 0, a: 0}

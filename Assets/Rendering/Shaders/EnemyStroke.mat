@@ -38,7 +38,7 @@ Material:
     - _NormalStrength: 0.159
     - _TipMaskLength: 0.469
     - _TipPerforationScale: 5.42
-    - _TipPerforationStrength: 2
+    - _TipPerforationStrength: 0
     m_Colors:
     - _HighlightColor: {r: 0.6603774, g: 0.6603774, b: 0.6603774, a: 1}
     - _NormalSection: {r: 50.81, g: 0.09, b: 0, a: 0}

@@ -10,8 +10,8 @@ using UnityEngine;
 /// <see cref="SyncFrame"/> calls from the manager. Subclasses resolve preview fields from authoring data and
 /// frame modifications, rebuilding visuals only when resolved values change.
 ///
-/// Previews follow the live pointer, so this base class places the instance at the cursor plus the
-/// emitter's authoring offset; subclasses draw in local space around that origin.
+/// Previews follow the live pointer, so this base class places the instance at the cursor;
+/// subclasses draw in local space around that origin.
 /// Instances must live under the simulation zone rect, where local space is simulation space.
 /// </summary>
 public abstract class SpellRenderer : MonoBehaviour
@@ -131,12 +131,10 @@ public abstract class SpellRenderer : MonoBehaviour
 		OnDeckChanged(Spell.IsOnDeck);
 	}
 
-	/// <summary>Places the instance on its spell's spawn point: cursor position + the emitter's authoring offset.</summary>
+	/// <summary>Places the instance on the live cursor in simulation space.</summary>
 	void ApplyOrigin()
 	{
-		Vector2 offset = Spell.Definition.attackEntityEmitter.relativeToPlayerSpawnCriteria.offsetFromPlayer;
-		Vector2 origin = _cursorPosition + offset;
 		Vector3 local = transform.localPosition;
-		transform.localPosition = new Vector3(origin.x, origin.y, local.z);
+		transform.localPosition = new Vector3(_cursorPosition.x, _cursorPosition.y, local.z);
 	}
 }

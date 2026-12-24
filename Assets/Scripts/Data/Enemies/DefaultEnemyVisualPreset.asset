@@ -42,7 +42,7 @@ MonoBehaviour:
   stroke:
     controlPointOffset: {x: -0.48, y: 0.19}
     controlPointRadius: 0.25
-    endRadius: 0.1
+    endRadius: 0.03
     edgeMargin: 0.1
   colors:
     limb: {r: 0.103773594, g: 0.103773594, b: 0.103773594, a: 1}

@@ -40,8 +40,10 @@ public class SpellEmissionHandler
     /// </summary>
     private struct SubEmitterRegistration
     {
-        public AttackEntityEmitter emitter;
+        public ISpellEmitter emitter;
         public AttackEntityBuildContext childContext;
+        public int emitCount;
+        public float speed;
         public float emitInterval;
         public float startDelay;
     }
@@ -49,8 +51,10 @@ public class SpellEmissionHandler
     private struct ActiveSubEmitter
     {
         public EntityId parentEntityId;
-        public AttackEntityEmitter emitter;
+        public ISpellEmitter emitter;
         public AttackEntityBuildContext childContext;
+        public int emitCount;
+        public float speed;
         public float emitInterval;
         public float startDelay;
         public float lastEmitSimTime;
@@ -98,16 +102,18 @@ public class SpellEmissionHandler
     public void Emit(RuntimeSpell runtime, float2 origin, float2 forward, float fireTime, int spellId, int spellInvocationId)
     {
         SpellAuthoringData definition = runtime.Definition;
-        AttackEntityEmitter emitter = definition.attackEntityEmitter;
+        ISpellEmitter emitter = definition.attackEntityEmitter;
         AttackEntityData attackData = definition.attackEntityData;
         SpellAttributeMask mask = definition.attributeMask;
 
-        int count = GetEmitCount(emitter, mask, spellId);
+        int count = GetEmitCount(definition.baseEmitCount, mask, spellId);
+        float speed = ResolveEmitSpeed(definition.speed);
         var context = new SpellEmissionContext
         {
             origin = origin,
             forward = forward,
             count = count,
+            speed = speed,
             targetProvider = _targetProvider,
             excludedTarget = runtime.ExcludedTarget
         };
@@ -121,10 +127,6 @@ public class SpellEmissionHandler
             attackData, spellId, spellInvocationId, keyframeIndex: 0,
             mods, mask, float2.zero, float2.zero, runtimeSpell: runtime);
 
-        float speed = emitter.speed;
-        if (speed < 0.0001f)
-            speed = 1f;
-
         bool hasSubEmitter = false;
         var subReg = default(SubEmitterRegistration);
         SubEmitterBehavior subBehavior = FindSubEmitterBehavior(attackData);
@@ -137,6 +139,8 @@ public class SpellEmissionHandler
                 childContext = new AttackEntityBuildContext(
                     subBehavior.subAttackEntityData, spellId, spellInvocationId, keyframeIndex: 0,
                     mods, mask, float2.zero, float2.zero, runtimeSpell: runtime),
+                emitCount = subBehavior.baseEmitCount,
+                speed = ResolveEmitSpeed(subBehavior.speed),
                 emitInterval = subBehavior.emitInterval,
                 startDelay = subBehavior.startDelay
             };
@@ -228,7 +232,8 @@ public class SpellEmissionHandler
         {
             origin = parent.position,
             forward = forward,
-            count = sub.emitter.baseEmitCount,
+            count = sub.emitCount,
+            speed = sub.speed,
             targetProvider = _targetProvider,
             excludedTarget = sub.childContext.runtimeSpell != null
                 ? sub.childContext.runtimeSpell.ExcludedTarget
@@ -239,13 +244,9 @@ public class SpellEmissionHandler
         if (emitPoints.Count == 0)
             return;
 
-        float speed = sub.emitter.speed;
-        if (speed < 0.0001f)
-            speed = 1f;
-
         for (int j = 0; j < emitPoints.Count; j++)
         {
-            float2 velocity = emitPoints[j].direction * speed;
+            float2 velocity = emitPoints[j].direction * context.speed;
             _bufferedSpawns.Add(new BufferedAttackSpawn
             {
                 context = sub.childContext.WithTransform(emitPoints[j].position, velocity, emitPoints[j].direction),
@@ -267,6 +268,8 @@ public class SpellEmissionHandler
                     parentEntityId = entityId,
                     emitter = b.subEmitterReg.emitter,
                     childContext = b.subEmitterReg.childContext,
+                    emitCount = b.subEmitterReg.emitCount,
+                    speed = b.subEmitterReg.speed,
                     emitInterval = b.subEmitterReg.emitInterval,
                     startDelay = b.subEmitterReg.startDelay,
                     lastEmitSimTime = b.subEmitterLastEmitSimTime
@@ -288,8 +291,13 @@ public class SpellEmissionHandler
         return null;
     }
 
-    protected virtual int GetEmitCount(AttackEntityEmitter emitter, SpellAttributeMask mask, int spellId)
+    protected virtual int GetEmitCount(int baseEmitCount, SpellAttributeMask mask, int spellId)
     {
-        return SpellModificationsApplicator.ResolveEmitCount(ResolveModifications(spellId), emitter.baseEmitCount, mask);
+        return SpellModificationsApplicator.ResolveEmitCount(ResolveModifications(spellId), baseEmitCount, mask);
+    }
+
+    static float ResolveEmitSpeed(float speed)
+    {
+        return speed < 0.0001f ? 1f : speed;
     }
 }

@@ -5,7 +5,7 @@ using Unity.Collections;
 using Unity.Mathematics;
 
 /// <summary>
-/// Service that provides enemy positions for emitters using <see cref="EmitTargetMode.NearestEnemies"/>.
+/// Service that provides enemy positions for <see cref="NearestEnemyEmitter"/>.
 /// </summary>
 public interface IEmissionTargetProvider
 {
@@ -18,15 +18,16 @@ public interface IEmissionTargetProvider
 }
 
 /// <summary>
-/// Context passed to <see cref="AttackEntityEmitter.GetEmitPoints"/> each time an emission fires.
-/// Bundles the emission origin, facing, count, and an optional enemy-targeting service so emitters
-/// can evaluate targets at fire time rather than being pre-computed upfront.
+/// Context passed to <see cref="ISpellEmitter.GetEmitPoints"/> each time an emission fires.
+/// Bundles the emission origin, facing, injected count and speed, and an optional enemy-targeting
+/// service so emitters can evaluate targets at fire time rather than being pre-computed upfront.
 /// </summary>
 public struct SpellEmissionContext
 {
     public float2 origin;
     public float2 forward;
     public int count;
+    public float speed;
     public IEmissionTargetProvider targetProvider;
     public EntityId excludedTarget;
 }

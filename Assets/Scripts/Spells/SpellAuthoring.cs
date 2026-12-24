@@ -8,9 +8,15 @@ namespace BridgeOfBlood.Data.Spells
 	public class SpellAuthoringData : ScriptableObject, IPurchasable
 	{
 		[SerializeField] ShopItemDefinition shopItemDefinition;
-		public bool requiresDirection = true;
-		[Tooltip("Emission pattern (spread, forward). Returns spawn position + direction per emit.")]
-		public AttackEntityEmitter attackEntityEmitter;
+		[SerializeReference, SerializeInterface]
+		[Tooltip("Emission pattern and aim model. DirectedSpellEmitter takes origin then direction; PointSpellEmitter commits on origin; NearestEnemyEmitter places a search region and emits onto nearest enemies in range; GridSpellEmitter takes origin then direction and packs spawns into a directed grid. Count and speed are authored on this spell and injected at fire time.")]
+		public ISpellEmitter attackEntityEmitter;
+		[Tooltip("Number of projectiles emitted. 1 = single, higher = spread/fan. Injected into the emitter at fire time.")]
+		[Min(1)]
+		public int baseEmitCount = 1;
+		[Tooltip("Speed of each emitted projectile (units per second). Injected into the emitter at fire time.")]
+		[Min(0f)]
+		public float speed = 1f;
 		[Tooltip("Entity to spawn. Handler builds payload from this and game modifiers.")]
 		public AttackEntityData attackEntityData;
 		public int baseMultiplier = 1;
@@ -34,9 +40,6 @@ namespace BridgeOfBlood.Data.Spells
 		[Header("Presentation")]
 		[Tooltip("Diegetic renderer instantiated per loop slot by SpellRenderManager. Leave empty for spells with no world-space representation.")]
 		public SpellRenderer rendererPrefab;
-
-		[Tooltip("Aim control instantiated per loop slot by LoopedSpellCasterManager. Required for spells the player casts.")]
-		public SpellCastController castControllerPrefab;
 
 		float IRandomElement.Weight
 		{

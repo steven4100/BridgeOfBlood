@@ -75,6 +75,7 @@ public sealed class RoundController : SessionPhaseBase<RoundController.Context>
 
 	protected override void OnEnter(Context context)
 	{
+		WorldPresenter.Instance.ClearBloodVFX();
 		SetGameConfig(context.RuntimeGameConfig);
 		PrepareForRoundAfterShop();
 		ApplyRoundRuntimeFromConfig();

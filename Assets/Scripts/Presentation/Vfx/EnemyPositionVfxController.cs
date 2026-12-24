@@ -39,6 +39,12 @@ public abstract class EnemyPositionVfxController : MonoBehaviour
         ReleaseBuffer();
     }
 
+    public void ClearParticles()
+    {
+        UploadPositions(0);
+        effect.Reinit();
+    }
+
     protected void UploadPositions(int count)
     {
         EnsureCpuCapacity(count);

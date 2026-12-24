@@ -10,38 +10,41 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a91d9a7cd051d784ca72e1667be296bb, type: 3}
-  m_Name: BallLightningSpell
-  m_EditorClassIdentifier: 
+  m_Name: LightningSpell
+  m_EditorClassIdentifier: Assembly-CSharp::BridgeOfBlood.Data.Spells.SpellAuthoringData
   shopItemDefinition:
-    displayName: BallLightning
+    displayName: 
     description: 
     sprite: {fileID: 0}
-    price: 2
-    resellValue: 1
-    isResellable: 1
+    price: 0
+    resellValue: 0
+    isResellable: 0
     rarity: 0
     shopItemType: 0
     weight: 1
-  requiresDirection: 1
   attackEntityEmitter:
-    targetMode: 0
-    spreadDegrees: 360
-    forwardDegrees: 0
-    emitDuration: 0
-    baseEmitCount: 1
-    speed: 50
-    relativeToPlayerSpawnCriteria:
-      offsetFromPlayer: {x: 0, y: 0}
-    targetRange: 0
-  attackEntityData: {fileID: 11400000, guid: 98b504ab4d34b0745b34abccceeb3197, type: 2}
+    rid: 959677356586827839
+  baseEmitCount: 300
+  speed: 1
+  attackEntityData: {fileID: 11400000, guid: 5704594117d87014b962d79249ce969a, type: 2}
   baseMultiplier: 1
   castCompletionDuration: 1
-  recastCooldown: 0.5
+  recastCooldown: 0
   castTime: 0.5
   manaCost: 25
-  attributeMask: 0
+  attributeMask: 32
   hitTarget: 255
   castAudio: {fileID: 0}
   icon: {fileID: 0}
   rendererPrefab: {fileID: 0}
-  castControllerPrefab: {fileID: 4817263950182736451, guid: e3a91c4d7b2f4a6e8d0c1b5a9f3e7d24, type: 3}
+  references:
+    version: 2
+    RefIds:
+    - rid: 959677356586827839
+      type: {class: GridSpellEmitter, ns: , asm: Assembly-CSharp}
+      data:
+        cellWidth: 20
+        cellHeight: 40
+        startRowWidth: 40
+        rowWidthIncrease: 40
+        rowInterval: 0.1

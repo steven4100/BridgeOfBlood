@@ -5,9 +5,10 @@ using UnityEngine;
 
 /// <summary>
 /// Optional behavior on <see cref="AttackEntityData"/> that causes each live instance to periodically
-/// sub-emit child attack entities from its current position. The emission pattern is defined by a reusable
-/// <see cref="AttackEntityEmitter"/> (spread, targeting mode, speed, count) and the child entity by a
-/// separate <see cref="AttackEntityData"/>.
+/// sub-emit child attack entities from its current position. The emission pattern is a
+/// <see cref="ISpellEmitter"/> (spread via <see cref="PointSpellEmitter"/> or <see cref="DirectedSpellEmitter"/>,
+/// <see cref="NearestEnemyEmitter"/>, or <see cref="GridSpellEmitter"/>), and the child entity is a separate <see cref="AttackEntityData"/>.
+/// Count and speed are authored on this behavior and injected into the emitter at fire time.
 /// <para>
 /// <see cref="ApplyTo"/> is a no-op: sub-emitter data is an emission concern handled by
 /// <see cref="SpellEmissionHandler"/>, not a property of the parent entity's spawn payload.
@@ -16,8 +17,17 @@ using UnityEngine;
 [Serializable]
 public class SubEmitterBehavior : FixedAttackEntityBehavior, IPresentableSpellAttribute
 {
-    [Tooltip("Emission pattern for sub-emitted children (spread, speed, targeting mode, etc.).")]
-    public AttackEntityEmitter subEmitter;
+    [SerializeReference, SerializeInterface]
+    [Tooltip("Emission pattern for sub-emitted children. Pick PointSpellEmitter or DirectedSpellEmitter for spread, NearestEnemyEmitter to spawn on nearby enemies, or GridSpellEmitter for a directed grid.")]
+    public ISpellEmitter subEmitter;
+
+    [Tooltip("Number of child projectiles per sub-emission. Injected into the emitter at fire time.")]
+    [Min(1)]
+    public int baseEmitCount = 1;
+
+    [Tooltip("Speed of each sub-emitted projectile (units per second). Injected into the emitter at fire time.")]
+    [Min(0f)]
+    public float speed = 1f;
 
     [Tooltip("Entity to spawn as sub-emission.")]
     public AttackEntityData subAttackEntityData;
@@ -40,24 +50,46 @@ public class SubEmitterBehavior : FixedAttackEntityBehavior, IPresentableSpellAt
     public override AttackEntityBehavior Clone() => new SubEmitterBehavior
     {
         subEmitter = CloneEmitter(subEmitter),
+        baseEmitCount = baseEmitCount,
+        speed = speed,
         subAttackEntityData = subAttackEntityData,
         emitInterval = emitInterval,
         startDelay = startDelay
     };
 
-    static AttackEntityEmitter CloneEmitter(AttackEntityEmitter source)
+    static ISpellEmitter CloneEmitter(ISpellEmitter source)
     {
-        if (source == null) return null;
-        return new AttackEntityEmitter
+        switch (source)
         {
-            targetMode = source.targetMode,
-            spreadDegrees = source.spreadDegrees,
-            forwardDegrees = source.forwardDegrees,
-            emitDuration = source.emitDuration,
-            baseEmitCount = source.baseEmitCount,
-            speed = source.speed,
-            relativeToPlayerSpawnCriteria = source.relativeToPlayerSpawnCriteria,
-            targetRange = source.targetRange
-        };
+            case null:
+                return null;
+            case NearestEnemyEmitter nearest:
+                return new NearestEnemyEmitter { targetRange = nearest.targetRange };
+            case DirectedSpellEmitter directed:
+                return CopySpread(new DirectedSpellEmitter(), directed);
+            case PointSpellEmitter point:
+                return CopySpread(new PointSpellEmitter(), point);
+            case GridSpellEmitter grid:
+                return new GridSpellEmitter
+                {
+                    cellWidth = grid.cellWidth,
+                    cellHeight = grid.cellHeight,
+                    startRowWidth = grid.startRowWidth,
+                    rowWidthIncrease = grid.rowWidthIncrease,
+                    rowInterval = grid.rowInterval
+                };
+            default:
+                throw new InvalidOperationException(
+                    $"SubEmitterBehavior cannot clone emitter type {source.GetType().Name}.");
+        }
+    }
+
+    static T CopySpread<T>(T clone, AttackEntityEmitter source) where T : AttackEntityEmitter
+    {
+        clone.spreadDegrees = source.spreadDegrees;
+        clone.forwardDegrees = source.forwardDegrees;
+        clone.emitDuration = source.emitDuration;
+        clone.relativeToPlayerSpawnCriteria = source.relativeToPlayerSpawnCriteria;
+        return clone;
     }
 }

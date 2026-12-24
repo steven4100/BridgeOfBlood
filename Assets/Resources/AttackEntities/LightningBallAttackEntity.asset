@@ -22,6 +22,7 @@ MonoBehaviour:
   - rid: 9100000000000490070
   - rid: 9100000000000490071
   visual: {fileID: 11400000, guid: d9f97ca92c4ec744eb7a94978911d991, type: 2}
+  rendererPrefab: {fileID: 640001002, guid: ad4f2b7e5a1c4913d8e6f0a2419c3b75, type: 3}
   onDamageSound: {fileID: 11400000, guid: 2d4f694410b8696498a314cdcaabe39e, type: 2}
   references:
     version: 2
@@ -38,18 +39,16 @@ MonoBehaviour:
       type: {class: SubEmitterBehavior, ns: , asm: Assembly-CSharp}
       data:
         subEmitter:
-          targetMode: 1
-          spreadDegrees: 0
-          forwardDegrees: 0
-          emitDuration: 0.2
-          baseEmitCount: 5
-          speed: 1
-          relativeToPlayerSpawnCriteria:
-            offsetFromPlayer: {x: 0, y: 0}
-          targetRange: 100
+          rid: 4044631629293158462
+        baseEmitCount: 5
+        speed: 1
         subAttackEntityData: {fileID: 11400000, guid: 5704594117d87014b962d79249ce969a, type: 2}
         emitInterval: 0.3333
         startDelay: 0.2
+    - rid: 4044631629293158462
+      type: {class: NearestEnemyEmitter, ns: , asm: Assembly-CSharp}
+      data:
+        targetRange: 100
     - rid: 4044631629293158464
       type: {class: ExpirationBehavior, ns: , asm: Assembly-CSharp}
       data:
@@ -61,8 +60,8 @@ MonoBehaviour:
       type: {class: LightningDamageBehavior, ns: , asm: Assembly-CSharp}
       data:
         damageRange:
-          min: 25.0
-          max: 50.0
+          min: 25
+          max: 50
     - rid: 9100000000000490071
       type: {class: HitBoxBehavior, ns: , asm: Assembly-CSharp}
       data:

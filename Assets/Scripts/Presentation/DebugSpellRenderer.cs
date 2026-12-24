@@ -5,7 +5,7 @@ using UnityEngine;
 
 /// <summary>
 /// Reference <see cref="SpellRenderer"/> implementation, drawn into the game view via a procedural line mesh:
-/// one ray per emitted entity across the resolved spread, plus an outline of the resolved hitbox. Tints red
+/// one ray per emitted entity along the preview forward, plus an outline of the resolved hitbox. Tints red
 /// while on deck and flashes on cast.
 ///
 /// The mesh is rebuilt only when resolved preview values change. Real spells replace this with diegetic art
@@ -33,7 +33,6 @@ public sealed class DebugSpellRenderer : SpellRenderer
 	float _castFlashRemaining;
 
 	int _lastEmitCount = -1;
-	float _lastSpreadDegrees;
 	HitBoxData _lastHitBox;
 
 	void Awake()
@@ -79,28 +78,24 @@ public sealed class DebugSpellRenderer : SpellRenderer
 
 	protected override bool IsPreviewDirty()
 	{
-		AttackEntityEmitter emitter = Spell.Definition.attackEntityEmitter;
 		AttackEntityData attackData = Spell.Definition.attackEntityData;
 		SpellAttributeMask mask = AttributeMask;
 
-		int emitCount = SpellModificationsApplicator.ResolveEmitCount(FrameMods, emitter.baseEmitCount, mask);
-		float spreadDegrees = emitter.spreadDegrees;
+		int emitCount = SpellModificationsApplicator.ResolveEmitCount(FrameMods, Spell.Definition.baseEmitCount, mask);
 		HitBoxData hitBox = AttackEntityModificationApplicator.ResolveHitBox(attackData, FrameMods, mask);
 
 		if (emitCount == _lastEmitCount
-			&& spreadDegrees == _lastSpreadDegrees
 			&& HitBoxEquals(hitBox, _lastHitBox))
 			return false;
 
 		_lastEmitCount = emitCount;
-		_lastSpreadDegrees = spreadDegrees;
 		_lastHitBox = hitBox;
 		return true;
 	}
 
 	protected override void OnPreviewRefresh()
 	{
-		RebuildMesh(_lastEmitCount, _lastSpreadDegrees, _lastHitBox);
+		RebuildMesh(_lastEmitCount, _lastHitBox);
 	}
 
 	protected override void OnCastInvoked()
@@ -137,29 +132,25 @@ public sealed class DebugSpellRenderer : SpellRenderer
 			: (isOnDeck ? onDeckColor : idleColor);
 	}
 
-	void RebuildMesh(int emitCount, float spreadDegrees, in HitBoxData hitBox)
+	void RebuildMesh(int emitCount, in HitBoxData hitBox)
 	{
 		_vertices.Clear();
 		_triangles.Clear();
 
-		AddEmitRays(emitCount, spreadDegrees);
+		AddEmitRays(emitCount);
 		AddHitBoxOutline(hitBox);
 
 		UploadMesh();
 	}
 
-	void AddEmitRays(int emitCount, float spreadDegrees)
+	void AddEmitRays(int emitCount)
 	{
 		int count = Mathf.Max(1, emitCount);
-		float startDegrees = forwardDegrees - spreadDegrees * 0.5f;
-		float stepDegrees = count > 1 ? spreadDegrees / count : 0f;
+		float radians = Mathf.Deg2Rad * forwardDegrees;
+		var direction = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians));
 
 		for (int i = 0; i < count; i++)
-		{
-			float radians = Mathf.Deg2Rad * (startDegrees + stepDegrees * i);
-			var direction = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians));
 			AddLine(Vector2.zero, direction * rayLength);
-		}
 	}
 
 	void AddHitBoxOutline(in HitBoxData hitBox)

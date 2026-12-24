@@ -3,8 +3,8 @@ using UnityEngine;
 
 /// <summary>
 /// Authored static stroke figure: object-space points and the quadratic connections between them. Drawn by
-/// <see cref="StrokeShapeRenderer"/>, which copies this into its own <see cref="StrokeShapeInstance"/>. Author with
-/// Window / Bridge of Blood / Stroke Shape Editor.
+/// <see cref="StrokeShapeRenderer"/>, which copies this into its own <see cref="StrokeShapeInstance"/>. Author in
+/// <c>Assets/Scenes/StrokeShapeScene.unity</c> with <see cref="StrokeShapeAuthoring"/>.
 /// </summary>
 [CreateAssetMenu(fileName = "StrokeShape", menuName = "BridgeOfBlood/Rendering/Stroke Shape")]
 public class StrokeShape : ScriptableObject

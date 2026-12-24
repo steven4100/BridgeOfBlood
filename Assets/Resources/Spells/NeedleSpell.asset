@@ -22,17 +22,10 @@ MonoBehaviour:
     rarity: 0
     shopItemType: 0
     weight: 0.33333334
-  requiresDirection: 1
   attackEntityEmitter:
-    targetMode: 0
-    spreadDegrees: 80
-    forwardDegrees: -180
-    emitDuration: 0
-    baseEmitCount: 2
-    speed: 1500
-    relativeToPlayerSpawnCriteria:
-      offsetFromPlayer: {x: 0, y: 0}
-    targetRange: 5
+    rid: 7100000000000000001
+  baseEmitCount: 2
+  speed: 1500
   attackEntityData: {fileID: 11400000, guid: 50324512e9bd0cb40878029ea472497b, type: 2}
   baseMultiplier: -1
   castCompletionDuration: 0.5
@@ -44,4 +37,14 @@ MonoBehaviour:
   castAudio: {fileID: 0}
   icon: {fileID: 21300000, guid: 44a1c440624174b4084a7e49540119ec, type: 3}
   rendererPrefab: {fileID: 394401435466204655, guid: cdb6a7eee71de4528b26e6a88503de46, type: 3}
-  castControllerPrefab: {fileID: 4817263950182736451, guid: e3a91c4d7b2f4a6e8d0c1b5a9f3e7d24, type: 3}
+  references:
+    version: 2
+    RefIds:
+    - rid: 7100000000000000001
+      type: {class: DirectedSpellEmitter, ns: , asm: Assembly-CSharp}
+      data:
+        spreadDegrees: 80
+        forwardDegrees: -180
+        emitDuration: 0
+        relativeToPlayerSpawnCriteria:
+          offsetFromPlayer: {x: 0, y: 0}

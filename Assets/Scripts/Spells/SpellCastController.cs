@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using BridgeOfBlood.Data.Spells;
 using EZServiceLocation;
@@ -5,22 +6,21 @@ using Unity.Mathematics;
 using UnityEngine;
 
 /// <summary>
-/// Per-spell aim control. One instance is created from <see cref="SpellAuthoringData.castControllerPrefab"/>
-/// for each loop slot. While it is the on-deck control it takes pointer clicks, keeps the aim state, and
-/// draws the origin marker plus a direction arrow when <see cref="SpellAuthoringData.requiresDirection"/> is set.
-/// A completed aim is submitted to <see cref="ISpellCastRequestService"/> and applied on the simulation's next tick.
+/// Host-facing aim control. One instance is created per loop slot from the
+/// <see cref="SpellCastControllerHost"/> catalog, keyed by the spell emitter type.
+/// Concrete controllers close <see cref="SpellCastController{TEmitter}"/> for the emitter model they bind.
 ///
 /// The instance is parented to the simulation rect, so local space is simulation space. The marker sits on
-/// the instance origin; the arrow is drawn in local space from that origin toward the pointer.
-/// Subclasses can be assigned as a spell's prefab without changing <see cref="LoopedSpellCasterManager"/>.
+/// the instance origin. A completed aim is submitted to <see cref="ISpellCastRequestService"/> and applied
+/// on the simulation's next tick.
 /// </summary>
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
-public class SpellCastController : MonoBehaviour, IInputReciever
+public abstract class SpellCastController : MonoBehaviour, IInputReciever
 {
-    const int RingSegments = 24;
-    const float MinDirectionSqr = 0.0001f;
+    protected const int RingSegments = 24;
+    protected const float MinDirectionSqr = 0.0001f;
 
-    enum AimPhase
+    protected enum AimPhase
     {
         TrackingOrigin,
         TrackingDirection
@@ -45,15 +45,23 @@ public class SpellCastController : MonoBehaviour, IInputReciever
 
     public RuntimeSpell Spell { get; private set; }
 
+    public abstract Type EmitterType { get; }
+
     public bool IsOnDeck => Spell != null && Spell.IsOnDeck;
 
-    public void Bind(RuntimeSpell spell)
+    protected AimPhase Phase => _phase;
+    protected Vector2 Origin => _origin;
+    protected Vector2 Pointer => _pointer;
+    protected float OriginRadius => originRadius;
+    protected float ArrowHeadLength => arrowHeadLength;
+
+    public virtual void Bind(RuntimeSpell spell)
     {
         Spell = spell;
         ClearPending();
     }
 
-    public void Unbind()
+    public virtual void Unbind()
     {
         DetachClick();
         Spell = null;
@@ -140,44 +148,15 @@ public class SpellCastController : MonoBehaviour, IInputReciever
             Destroy(_material);
     }
 
-    /// <summary>Click in simulation space while this control is focused. Override to replace the aim gesture.</summary>
-    protected virtual void OnCastClick(Vector2 simulationPoint)
-    {
-        if (Spell == null || !_presented)
-            return;
+    /// <summary>Click in simulation space while this control is focused.</summary>
+    protected abstract void OnCastClick(Vector2 simulationPoint);
 
-        if (_phase == AimPhase.TrackingOrigin)
-        {
-            _origin = simulationPoint;
-            Place(_origin);
-            if (!Spell.Definition.requiresDirection)
-            {
-                Commit(Vector2.zero);
-                return;
-            }
-
-            _phase = AimPhase.TrackingDirection;
-            RebuildVisual();
-            return;
-        }
-
-        Vector2 delta = simulationPoint - _origin;
-        if (delta.sqrMagnitude <= MinDirectionSqr)
-            return;
-
-        Commit(delta.normalized);
-    }
-
-    /// <summary>Rebuilds the origin ring and, while a direction is active, the arrow. Override to replace the graphic.</summary>
+    /// <summary>Rebuilds the origin ring and any gesture graphic.</summary>
     protected virtual void RebuildVisual()
     {
         _vertices.Clear();
         _triangles.Clear();
         AddRing(originRadius);
-
-        if (TryGetArrow(out Vector2 arrow))
-            AddArrow(arrow);
-
         UploadMesh();
     }
 
@@ -189,7 +168,7 @@ public class SpellCastController : MonoBehaviour, IInputReciever
         OnCastClick(_pointer);
     }
 
-    void Commit(Vector2 direction)
+    protected void Commit(Vector2 direction)
     {
         ServiceLocator.Current.GetService<ISpellCastRequestService>().SubmitCastRequest(new SpellCastRequest
         {
@@ -200,7 +179,7 @@ public class SpellCastController : MonoBehaviour, IInputReciever
         BeginTrackingOrigin();
     }
 
-    void BeginTrackingOrigin()
+    protected void BeginTrackingOrigin()
     {
         _phase = AimPhase.TrackingOrigin;
         if (_hasPointer)
@@ -208,7 +187,21 @@ public class SpellCastController : MonoBehaviour, IInputReciever
         RebuildVisual();
     }
 
-    bool TryGetArrow(out Vector2 arrow)
+    protected void BeginTrackingDirection(Vector2 origin)
+    {
+        _origin = origin;
+        Place(_origin);
+        _phase = AimPhase.TrackingDirection;
+        RebuildVisual();
+    }
+
+    protected void SetOrigin(Vector2 origin)
+    {
+        _origin = origin;
+        Place(_origin);
+    }
+
+    protected bool TryGetArrow(out Vector2 arrow)
     {
         if (_phase == AimPhase.TrackingDirection)
         {
@@ -274,7 +267,7 @@ public class SpellCastController : MonoBehaviour, IInputReciever
         }
     }
 
-    void AddArrow(Vector2 arrow)
+    protected void AddArrow(Vector2 arrow)
     {
         Vector2 end = arrow;
         AddLine(Vector2.zero, end);
@@ -285,7 +278,7 @@ public class SpellCastController : MonoBehaviour, IInputReciever
         AddLine(end, end - Rotate(normalized, -30f) * head);
     }
 
-    void AddRing(float radius)
+    protected void AddRing(float radius)
     {
         var previous = new Vector2(radius, 0f);
         for (int i = 1; i <= RingSegments; i++)
@@ -297,7 +290,13 @@ public class SpellCastController : MonoBehaviour, IInputReciever
         }
     }
 
-    void AddLine(Vector2 from, Vector2 to)
+    protected void ClearMeshBuffers()
+    {
+        _vertices.Clear();
+        _triangles.Clear();
+    }
+
+    protected void AddLine(Vector2 from, Vector2 to)
     {
         Vector2 delta = to - from;
         if (delta.sqrMagnitude < 0.000001f)
@@ -319,7 +318,7 @@ public class SpellCastController : MonoBehaviour, IInputReciever
         _triangles.Add(baseIndex + 3);
     }
 
-    void UploadMesh()
+    protected void UploadMesh()
     {
         EnsureResources();
         _mesh.Clear();
@@ -334,5 +333,36 @@ public class SpellCastController : MonoBehaviour, IInputReciever
         float cos = Mathf.Cos(radians);
         float sin = Mathf.Sin(radians);
         return new Vector2(value.x * cos - value.y * sin, value.x * sin + value.y * cos);
+    }
+
+    protected bool IsPresented => _presented;
+}
+
+/// <summary>
+/// Typed aim control. <typeparamref name="TEmitter"/> is the emitter model this controller binds to.
+/// </summary>
+public abstract class SpellCastController<TEmitter> : SpellCastController
+    where TEmitter : class, ISpellEmitter
+{
+    public TEmitter Emitter { get; private set; }
+
+    public override Type EmitterType => typeof(TEmitter);
+
+    public override void Bind(RuntimeSpell spell)
+    {
+        base.Bind(spell);
+        if (spell.Definition.attackEntityEmitter is not TEmitter emitter)
+        {
+            throw new InvalidOperationException(
+                $"{GetType().Name} binds {typeof(TEmitter).Name}, but spell '{spell.Definition.name}' uses {spell.Definition.attackEntityEmitter.GetType().Name}.");
+        }
+
+        Emitter = emitter;
+    }
+
+    public override void Unbind()
+    {
+        Emitter = null;
+        base.Unbind();
     }
 }

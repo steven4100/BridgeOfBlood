@@ -22,17 +22,10 @@ MonoBehaviour:
     rarity: 0
     shopItemType: 0
     weight: 1
-  requiresDirection: 0
   attackEntityEmitter:
-    targetMode: 0
-    spreadDegrees: 0
-    forwardDegrees: 0
-    emitDuration: 0.2
-    baseEmitCount: 1
-    speed: 1
-    relativeToPlayerSpawnCriteria:
-      offsetFromPlayer: {x: 0, y: 0}
-    targetRange: 300.1
+    rid: 7100000000000000005
+  baseEmitCount: 1
+  speed: 1
   attackEntityData: {fileID: 11400000, guid: 50324512e9bd0cb40878029ea472497b, type: 2}
   baseMultiplier: 1
   castCompletionDuration: 1
@@ -44,4 +37,14 @@ MonoBehaviour:
   castAudio: {fileID: 0}
   icon: {fileID: 0}
   rendererPrefab: {fileID: 0}
-  castControllerPrefab: {fileID: 4817263950182736451, guid: e3a91c4d7b2f4a6e8d0c1b5a9f3e7d24, type: 3}
+  references:
+    version: 2
+    RefIds:
+    - rid: 7100000000000000005
+      type: {class: PointSpellEmitter, ns: , asm: Assembly-CSharp}
+      data:
+        spreadDegrees: 0
+        forwardDegrees: 0
+        emitDuration: 0.2
+        relativeToPlayerSpawnCriteria:
+          offsetFromPlayer: {x: 0, y: 0}

@@ -18,6 +18,8 @@ public class SimulationRectRenderer : MonoBehaviour
 	RectTransform _rect;
 	Mesh _mesh;
     [SerializeField] Material _material;
+	MeshRenderer _renderer;
+	Material _flowDebugMaterial;
 	readonly Vector3[] _vertices = new Vector3[4];
 
 	void Awake()
@@ -30,8 +32,8 @@ public class SimulationRectRenderer : MonoBehaviour
 	{
 		if (_mesh != null)
 			Destroy(_mesh);
-		if (_material != null)
-			Destroy(_material);
+		if (_flowDebugMaterial != null)
+			Destroy(_flowDebugMaterial);
 	}
 
 	void OnEnable()
@@ -99,10 +101,35 @@ public class SimulationRectRenderer : MonoBehaviour
 
 		MeshFilter filter = gameObject.AddComponent<MeshFilter>();
 		filter.sharedMesh = _mesh;
-		MeshRenderer renderer = gameObject.AddComponent<MeshRenderer>();
-		renderer.sharedMaterial = _material;
-		renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-		renderer.receiveShadows = false;
+		_renderer = gameObject.AddComponent<MeshRenderer>();
+		_renderer.sharedMaterial = _material;
+		_renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+		_renderer.receiveShadows = false;
+	}
+
+	/// <summary>
+	/// Draws the playfield flow texture on this rect using the same mesh UVs as the terrain,
+	/// so channel overlays can be compared against the field.
+	/// </summary>
+	public void SetFlowFieldOverlay(Texture texture, float maxMagnitude, float opacity)
+	{
+		if (_renderer == null)
+			CreateMesh();
+
+		if (_flowDebugMaterial == null)
+		{
+			_flowDebugMaterial = new Material(Shader.Find("BridgeOfBlood/BloodFlowFieldDebug"))
+			{
+				name = "SimulationRectFlowField",
+				hideFlags = HideFlags.HideAndDontSave
+			};
+		}
+
+		_flowDebugMaterial.SetTexture("_FlowField", texture);
+		_flowDebugMaterial.SetColor("_BaseColor", color);
+		_flowDebugMaterial.SetFloat("_MaxMagnitude", Mathf.Max(maxMagnitude, 1e-5f));
+		_flowDebugMaterial.SetFloat("_Opacity", opacity);
+		_renderer.sharedMaterial = _flowDebugMaterial;
 	}
 
 	void ApplyMesh(Rect playfield)
@@ -117,6 +144,8 @@ public class SimulationRectRenderer : MonoBehaviour
 		_mesh.vertices = _vertices;
 		_mesh.RecalculateBounds();
 		_material.color = color;
+		if (_flowDebugMaterial != null)
+			_flowDebugMaterial.SetColor("_BaseColor", color);
 	}
 
 	void Update()

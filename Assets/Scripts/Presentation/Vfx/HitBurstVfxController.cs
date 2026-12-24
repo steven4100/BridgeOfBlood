@@ -16,29 +16,68 @@ public sealed class HitBurstVfxController : EnemyPositionVfxController
     [Tooltip("Buffer slots written for a hit that deals 100% of max health. The graph multiplies this by numParticles.")]
     [SerializeField] int particlesAtFullHealth = 10;
 
-    int _numParticlesId;
-    int _particleSizeId;
+    static readonly int NumParticlesId = Shader.PropertyToID("numParticles");
+    static readonly int ParticleSizeId = Shader.PropertyToID("particleSize");
+    static readonly int FlowFieldId = Shader.PropertyToID("FlowFIeld");
+    static readonly int SimRectWidthId = Shader.PropertyToID("simRectWidth");
+    static readonly int SimRectHeightId = Shader.PropertyToID("simRectHeight");
+
+    Texture _flowField;
+    float _simRectWidth;
+    float _simRectHeight;
 
     protected override void Awake()
     {
         base.Awake();
 
-        _numParticlesId = Shader.PropertyToID("numParticles");
-        _particleSizeId = Shader.PropertyToID("particleSize");
+        effect.SetInt(NumParticlesId, numParticles);
+        effect.SetFloat(ParticleSizeId, particleSize);
+        ApplyExposedParameters();
+    }
 
-        effect.SetInt(_numParticlesId, numParticles);
-        effect.SetFloat(_particleSizeId, particleSize);
+    public void SetFlowField(Texture texture)
+    {
+        _flowField = texture;
+        ApplyExposedParameters();
+    }
+
+    public void SetSimRectDimensions(Rect playfield)
+    {
+        _simRectWidth = playfield.width;
+        _simRectHeight = playfield.height;
+        ApplyExposedParameters();
+    }
+
+    public override void ClearParticles()
+    {
+        base.ClearParticles();
+        ApplyExposedParameters();
     }
 
     void OnEnable()
     {
         SharedGameEventBus.Bus.SubscribeTo<SimulationCompleteEvent>(OnSimulationComplete);
+        SharedGameEventBus.Bus.SubscribeTo<RoundEnterEvent>(OnRoundEnter);
     }
 
     protected override void OnDisable()
     {
         SharedGameEventBus.Bus.UnsubscribeFrom<SimulationCompleteEvent>(OnSimulationComplete);
+        SharedGameEventBus.Bus.UnsubscribeFrom<RoundEnterEvent>(OnRoundEnter);
         base.OnDisable();
+    }
+
+    void OnRoundEnter(ref RoundEnterEvent @event)
+    {
+        SetSimRectDimensions(@event.playfield);
+    }
+
+    void ApplyExposedParameters()
+    {
+        effect.SetFloat(SimRectWidthId, _simRectWidth);
+        effect.SetFloat(SimRectHeightId, _simRectHeight);
+        if (_flowField != null)
+            effect.SetTexture(FlowFieldId, _flowField);
     }
 
     void OnSimulationComplete(ref SimulationCompleteEvent @event)

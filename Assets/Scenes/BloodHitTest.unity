@@ -3302,7 +3302,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
       propertyPath: m_PropertySheet.m_Float.m_Array.Array.size
-      value: 7
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
       propertyPath: m_PropertySheet.m_Vector4f.m_Array.Array.size
@@ -3310,7 +3310,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
       propertyPath: m_PropertySheet.m_NamedObject.m_Array.Array.size
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
       propertyPath: m_PropertySheet.m_AnimationCurve.m_Array.Array.size
@@ -3329,12 +3329,24 @@ PrefabInstance:
       value: particleSize 1
       objectReference: {fileID: 0}
     - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[7].m_Name
+      value: simRectWidth
+      objectReference: {fileID: 0}
+    - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[8].m_Name
+      value: simRectHeight
+      objectReference: {fileID: 0}
+    - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[9].m_Name
+      value: flowFieldForceMultiplier
+      objectReference: {fileID: 0}
+    - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
       propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[1].m_Value
       value: 169.35
       objectReference: {fileID: 0}
     - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
       propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[2].m_Value
-      value: 23.59
+      value: 5.2
       objectReference: {fileID: 0}
     - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
       propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[4].m_Value
@@ -3349,6 +3361,10 @@ PrefabInstance:
       value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[9].m_Value
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
       propertyPath: m_PropertySheet.m_Vector4f.m_Array.Array.data[0].m_Name
       value: color
       objectReference: {fileID: 0}
@@ -3361,8 +3377,24 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[7].m_Overridden
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[8].m_Overridden
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[9].m_Overridden
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
       propertyPath: m_PropertySheet.m_NamedObject.m_Array.Array.data[1].m_Name
       value: texture
+      objectReference: {fileID: 0}
+    - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
+      propertyPath: m_PropertySheet.m_NamedObject.m_Array.Array.data[2].m_Name
+      value: FlowFIeld
       objectReference: {fileID: 0}
     - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
       propertyPath: m_PropertySheet.m_Vector4f.m_Array.Array.data[0].m_Value.x
@@ -3398,6 +3430,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
       propertyPath: m_PropertySheet.m_NamedObject.m_Array.Array.data[1].m_Overridden
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
+      propertyPath: m_PropertySheet.m_NamedObject.m_Array.Array.data[2].m_Overridden
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6441752091471208100, guid: b2694f7e5ff546f47887c3902877ca79, type: 3}
@@ -4452,6 +4488,141 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2098932419}
   m_CullTransparentMesh: 1
+--- !u!1 &2100000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2100000002}
+  - component: {fileID: 2100000003}
+  m_Layer: 0
+  m_Name: BloodHitTestBed
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2100000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2100000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2100000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c4e9a1b2d8f46e0a5c3b7d91e6f0843, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BloodHitTestBed
+  simulationRect: {fileID: 467884416}
+  renderCamera: {fileID: 1813748367}
+  gameConfig: {fileID: 11400000, guid: d3d332c4e659a4fbea81c963a5d50a0f, type: 2}
+  hitBurst: {fileID: 938441547}
+  damageDealt: 25
+  maxHealth: 100
+  holdRepeatSeconds: 0.08
+  density: 0.3
+  flowDirection: {x: 0, y: -1}
+  directionVarianceDegrees: 18
+  curvature: 0.002
+  noiseFrequency: 0.008
+  seed: 1
+  attractionStrength: 40
+  attractionFalloff:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 3
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.35
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: -3
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  longitudinalStrength: 20
+  longitudinalFalloff:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.07538979
+      value: 0.023806525
+      inSlope: -0.18034898
+      outSlope: -0.18034898
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.042849682
+    - serializedVersion: 3
+      time: 1.0014648
+      value: -0.002380371
+      inSlope: -0.16282128
+      outSlope: -0.16282128
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.03157696
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  influenceRadius: 80
+  channelWidth: 40
+  resolution: {x: 512, y: 256}
+  drawCenterlines: 1
+  drawInfluence: 0
+  drawVectors: 0
+  drawFalseColor: 0
+  vectorGrid: {x: 24, y: 12}
+  vectorScale: 0.35
+  overlayOpacity: 0.8
 --- !u!224 &2120307781 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 1111130502572029921, guid: 4917ef2ebf69a4caea8cf33a6c45b196, type: 3}
@@ -4878,57 +5049,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3f8a12c9e6b047d1a5c4e8f0b192d367, type: 3}
---- !u!1 &2100000001
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2100000002}
-  - component: {fileID: 2100000003}
-  m_Layer: 0
-  m_Name: BloodHitTestBed
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2100000002
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2100000001}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2100000003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2100000001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7c4e9a1b2d8f46e0a5c3b7d91e6f0843, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BloodHitTestBed
-  simulationRect: {fileID: 467884416}
-  renderCamera: {fileID: 1813748367}
-  gameConfig: {fileID: 11400000, guid: d3d332c4e659a4fbea81c963a5d50a0f, type: 2}
-  hitBurst: {fileID: 938441547}
-  damageDealt: 25
-  maxHealth: 100
-  holdRepeatSeconds: 0.08
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -17,7 +17,7 @@ MonoBehaviour:
     GizmoRadius: 5
   spawner:
     rid: 451927353652150339
-  simulationSize: {x: 6000, y: 3200}
+  simulationSize: {x: 4096, y: 2048}
   killQuotaPercent: 20
   enemyMoveSpeedMultiplier: 0
   roundConfigs:
